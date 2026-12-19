@@ -6,6 +6,9 @@
 
 #include <QWidget>
 
+#include <functional>
+#include <vector>
+
 namespace Ui {
 class SettingsScreen;
 }
@@ -18,7 +21,7 @@ public:
     SettingsScreen(
         ScreenManager& screenManager,
         Settings::SettingsManager& settings,
-        QWidget *parent = nullptr);
+        QWidget* parent = nullptr);
     ~SettingsScreen() override;
 
     void OnScreenActive() override;
@@ -27,17 +30,22 @@ public:
 private slots:
     void on_pushButton_clicked();
 
-    void on_serverPort_textChanged();
-
-    void on_checkBoxFullscreen_checkStateChanged(const Qt::CheckState &arg1);
-
 private:
-    Ui::SettingsScreen *ui;
+    void BuildUi();
+    void AddGroupTab(const Settings::GroupInfo& group);
+    QWidget* CreateControlForSetting(const Settings::Setting& setting, QWidget* parent);
+    QWidget* CreateCheckBoxControl(const Settings::Setting& setting, QWidget* parent);
+    QWidget* CreateLineEditControl(const Settings::Setting& setting, QWidget* parent, bool numericOnly);
+    void RefreshValues();
+
+    Ui::SettingsScreen* ui;
 
     ScreenManager& _screenManager;
     Settings::SettingsManager& _settings;
 
     QWidget* _parent = nullptr;
+    bool _uiBuilt = false;
+    std::vector<std::function<void()>> _refreshCallbacks;
 };
 
 #endif // SETTINGSSCREEN_H

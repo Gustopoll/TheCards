@@ -13,6 +13,9 @@ std::string ExtractGroup(const std::string_view path)
 
 void SettingsManager::Load()
 {
+    _storages.clear();
+    _groups.clear();
+
     RegisterGroup(General::kGroup, General::kFilePath, General::kSettings);
     RegisterGroup(Network::kGroup, Network::kFilePath, Network::kSettings);
 }
@@ -23,6 +26,7 @@ void SettingsManager::RegisterGroup(
     const std::span<const Setting> settings)
 {
     auto& storage = _storages.emplace(std::string(group), Storage(std::string(filePath))).first->second;
+    _groups.push_back(GroupInfo{std::string(group), settings});
 
     for (const auto& setting : settings)
         storage.SetDefaultValue(setting.path, setting.defaultValue);

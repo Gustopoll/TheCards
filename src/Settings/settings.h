@@ -15,6 +15,7 @@ struct Setting
 {
     std::string_view path;
     std::string_view defaultValue;
+    std::string_view displayName;
 };
 
 namespace General
@@ -22,11 +23,13 @@ namespace General
     constexpr auto kGroup = "General";
     constexpr auto kFilePath = "Data/Settings/General";
 
-    constexpr Setting kFullscreen{"General/Fullscreen", "false"};
+    constexpr Setting kFullscreen{"General/Fullscreen", "false", "Fullscreen mode"};
+    constexpr Setting kBigPic{"General/BigPicture", "true", "BigPicture mode"};
 
     constexpr std::array kSettings =
     {
         kFullscreen,
+        kBigPic
     };
 }
 
@@ -35,7 +38,7 @@ namespace Network
     constexpr auto kGroup = "Network";
     constexpr auto kFilePath = "Data/Settings/Network";
 
-    constexpr Setting kServerPort{"Network/ServerPort", "3652"};
+    constexpr Setting kServerPort{"Network/ServerPort", "3652", "Server port"};
 
     constexpr std::array kSettings =
     {

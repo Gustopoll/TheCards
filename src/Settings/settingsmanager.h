@@ -9,9 +9,16 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <vector>
 
 namespace Settings
 {
+
+struct GroupInfo
+{
+    std::string name;
+    std::span<const Setting> settings;
+};
 
 class SettingsManager
 {
@@ -33,6 +40,9 @@ public:
     //! Gets the current value of a setting, or an empty string if the path is unknown.
     const std::string& GetValue(const Setting& setting) const;
 
+    //! Returns all registered setting groups in registration order.
+    const std::vector<GroupInfo>& GetGroups() const { return _groups; }
+
     SettingChangedEvent::Subscriber& GetSettingChangedEvent()
     {
         return _settingChangedEvent.GetSubscriber();
@@ -50,6 +60,7 @@ private:
     const Storage* FindStorage(std::string_view path) const;
 
     std::unordered_map<std::string, Storage> _storages;
+    std::vector<GroupInfo> _groups;
 
     SettingChangedEvent _settingChangedEvent;
 };
