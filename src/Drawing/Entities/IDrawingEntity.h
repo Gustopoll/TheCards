@@ -1,57 +1,75 @@
-#ifndef DRAWINGENTITY_H
-#define DRAWINGENTITY_H
+#ifndef IDRAWINGENTITY_H
+#define IDRAWINGENTITY_H
+
+#include "src/Utils/eventhandler.h"
 
 #include <QColor>
-#include <QImage>
-#include <algorithm>
-#include <memory>
+#include <QPainter>
+#include <QRectF>
 
-class DrawingEntity
+#include <cstdint>
+
+class IDrawingEntity
 {
 public:
-    DrawingEntity(
-        std::shared_ptr<QImage> image,
+    using EntityChangedEvent = EventHandler<IDrawingEntity*, bool /* affectsOrder */>;
+
+    IDrawingEntity(
         float x,
         float y,
         float sizeX,
         float sizeY);
 
-    ~DrawingEntity() = default;
+    virtual ~IDrawingEntity() = default;
 
-    //! Gets the image.
-    std::shared_ptr<QImage> GetImage() const { return _image; }
-    //! Sets the image.
-    void SetImage(std::shared_ptr<QImage> image) { _image = std::move(image); }
+    IDrawingEntity(const IDrawingEntity&) = delete;
+    IDrawingEntity& operator=(const IDrawingEntity&) = delete;
+
+    //! Renders the entity using the given painter and pixel target rectangle.
+    virtual void Draw(QPainter& painter, const QRectF& targetRect, float blockSize) const = 0;
+
+    //! Event fired when entity properties change.
+    EntityChangedEvent::Subscriber& GetChangedEvent()
+    {
+        return _changedEvent.GetSubscriber();
+    }
 
     //! Gets the position X (block coordinates).
     float GetPosX() const { return _posX; }
     //! Sets the position X (block coordinates).
-    void SetPosX(float posX) { _posX = posX; }
+    void SetPosX(float posX);
 
     //! Gets the position Y (block coordinates).
     float GetPosY() const { return _posY; }
     //! Sets the position Y (block coordinates).
-    void SetPosY(float posY) { _posY = posY; }
+    void SetPosY(float posY);
+
+    //! Sets the position (block coordinates).
+    void SetPos(float posX, float posY);
+    void MoveTo(float posX, float posY) { SetPos(posX, posY); }
 
     //! Gets the size X (block coordinates).
     float GetSizeX() const { return _sizeX; }
     //! Sets the size X (block coordinates).
-    void SetSizeX(float size) { _sizeX = size; }
+    void SetSizeX(float size);
 
     //! Gets the size Y (block coordinates).
     float GetSizeY() const { return _sizeY; }
     //! Sets the size Y (block coordinates).
-    void SetSizeY(float size) { _sizeY = size; }
+    void SetSizeY(float size);
+
+    //! Sets the size (block coordinates).
+    void SetSize(float sizeX, float sizeY);
 
     //! Gets the unique ID.
     uint32_t GetId() const { return _id; }
 
     //! Sets the highlight.
-    //! @param color Color of the borders
+    //! @param color Color of the borders.
     void HighlightBorders(const QColor& color);
 
     //! Resets the highlighted border.
-    void ResetHighlightedBorders() { _highlight = false; }
+    void ResetHighlightedBorders();
 
     //! Gets the highlighted color of borders.
     const QColor& GetHighlightColor() const { return _highlightColor; }
@@ -59,34 +77,38 @@ public:
 
     //! Movable property.
     bool IsMovable() const { return _isMovable; }
-    void SetMovable(bool movable) { _isMovable = movable; }
+    void SetMovable(bool movable);
 
     //! Clickable property.
     bool IsClickable() const { return _isClickable; }
-    void SetClickable(bool clickable) { _isClickable = clickable; }
+    void SetClickable(bool clickable);
 
     //! Visibility property.
     bool IsVisible() const { return _isVisible; }
-    void SetVisible(bool visible) { _isVisible = visible; }
+    void SetVisible(bool visible);
+
+    //! Returns true when the entity is visible and responds to click or drag interaction.
+    bool IsInteractive() const { return _isVisible && (_isClickable || _isMovable); }
 
     //! Z-Index (rendering order, higher = on top).
     int GetZIndex() const { return _zIndex; }
-    void SetZIndex(int zIndex) { _zIndex = zIndex; }
+    void SetZIndex(int zIndex);
 
     //! Gets opacity (0.0f transparent to 1.0f fully opaque).
     float GetOpacity() const { return _opacity; }
     //! Sets opacity (clamped between 0.0f and 1.0f).
-    void SetOpacity(float opacity) { _opacity = std::clamp(opacity, 0.0f, 1.0f); }
+    void SetOpacity(float opacity);
 
-private:
+protected:
+    void NotifyChanged(bool affectsOrder = false);
+
+    EntityChangedEvent _changedEvent;
+
     //! True if entity has highlighted borders.
     bool _highlight = false;
 
     //! Color of highlighted borders of entity.
     QColor _highlightColor;
-
-    //! Image of the entity.
-    std::shared_ptr<QImage> _image = nullptr;
 
     //! Position X (block coordinates).
     float _posX = 0.0f;
@@ -115,4 +137,4 @@ private:
     float _opacity = 1.0f;
 };
 
-#endif // DRAWINGENTITY_H
+#endif // IDRAWINGENTITY_H

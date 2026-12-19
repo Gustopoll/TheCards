@@ -1,42 +1,79 @@
 #include "drawingwidget.h"
-#include <QDebug>
-#include <QPainter>
+
 #include <QPaintEvent>
+#include <QPainter>
+
 #include <algorithm>
 #include <cassert>
+#include <utility>
 
-DrawingWidget::DrawingWidget(QWidget *parent) : QWidget(parent)
+DrawingWidget::DrawingWidget(QWidget* parent)
+    : QWidget(parent)
 {
 }
 
-void DrawingWidget::Initialize(uint32_t maxSizeX, uint32_t maxSizeY)
+void DrawingWidget::Initialize(const uint32_t maxSizeX, const uint32_t maxSizeY)
 {
     _maxSizeX = maxSizeX;
     _maxSizeY = maxSizeY;
     _isInitialized = true;
+    RecalculateLayout();
 }
 
-uint32_t DrawingWidget::CreateEntity(
-    const std::shared_ptr<QImage> image,
-    const float x,
-    const float y,
-    const float sizeX,
-    const float sizeY)
+template<typename EntityT, typename... Args>
+std::shared_ptr<EntityT> DrawingWidget::CreateAndRegisterEntity(Args&&... args)
 {
     if (!_isInitialized)
     {
         assert(false && "Entity is created before the widget is initialized.");
-        return 0;
+        return nullptr;
     }
 
-    const auto entity = std::make_shared<DrawingEntity>(image, x, y, sizeX, sizeY);
+    auto entity = std::make_shared<EntityT>(std::forward<Args>(args)...);
+    RegisterEntity(entity);
+    return entity;
+}
+
+void DrawingWidget::RegisterEntity(const std::shared_ptr<IDrawingEntity>& entity)
+{
+    entity->GetChangedEvent().Subscribe(
+        [this](IDrawingEntity* /*entity*/, const bool affectsOrder)
+        {
+            if (affectsOrder)
+                _isOrderDirty = true;
+            update();
+        });
 
     const auto id = entity->GetId();
     _entities[id] = entity;
     _orderedEntities.push_back(entity);
     _isOrderDirty = true;
+    update();
+}
 
-    return id;
+std::shared_ptr<ImageEntity> DrawingWidget::CreateImageEntity(
+    std::shared_ptr<QImage> image,
+    const float x,
+    const float y,
+    const float sizeX,
+    const float sizeY)
+{
+    return CreateAndRegisterEntity<ImageEntity>(std::move(image), x, y, sizeX, sizeY);
+}
+
+std::shared_ptr<TextEntity> DrawingWidget::CreateTextEntity(
+    const QString& text,
+    const float x,
+    const float y,
+    const float fontSize,
+    const QColor& color)
+{
+    return CreateAndRegisterEntity<TextEntity>(text, x, y, fontSize, color);
+}
+
+bool DrawingWidget::RemoveEntity(const std::shared_ptr<IDrawingEntity>& entity)
+{
+    return entity ? RemoveEntity(entity->GetId()) : false;
 }
 
 bool DrawingWidget::RemoveEntity(const uint32_t id)
@@ -45,7 +82,7 @@ bool DrawingWidget::RemoveEntity(const uint32_t id)
     if (it == _entities.end())
         return false;
 
-    for (auto clickedIt = _clickedEntities.begin(); clickedIt != _clickedEntities.end(); )
+    for (auto clickedIt = _clickedEntities.begin(); clickedIt != _clickedEntities.end();)
     {
         if (clickedIt->second.entity && clickedIt->second.entity->GetId() == id)
             clickedIt = _clickedEntities.erase(clickedIt);
@@ -78,160 +115,17 @@ void DrawingWidget::ClearEntities()
     update();
 }
 
-uint32_t DrawingWidget::ShowText(
-    const QString& text,
-    const float x,
-    const float y,
-    const float pixelSize,
-    const QColor color)
+std::shared_ptr<IDrawingEntity> DrawingWidget::GetEntity(const uint32_t id) const
 {
-    if (!_isInitialized)
-        return 0;
-
-    const uint32_t id = _nextTextId++;
-    _textEntities.emplace_back(DrawingTextEntity{id, text, x, y, pixelSize, color});
-    update();
-    return id;
-}
-
-bool DrawingWidget::UpdateText(const uint32_t id, const QString& text, const QColor& color)
-{
-    if (!_isInitialized)
-        return false;
-
-    auto it = std::ranges::find_if(_textEntities, [id](const auto& item) {
-        return item.id == id;
-    });
-
-    if (it == _textEntities.end())
-        return false;
-
-    it->text = text;
-    it->color = color;
-    update();
-    return true;
-}
-
-bool DrawingWidget::UpdateText(const uint32_t id, const QString& text)
-{
-    if (!_isInitialized)
-        return false;
-
-    auto it = std::ranges::find_if(_textEntities, [id](const auto& item) {
-        return item.id == id;
-    });
-
-    if (it == _textEntities.end())
-        return false;
-
-    it->text = text;
-    update();
-    return true;
-}
-
-bool DrawingWidget::RemoveText(const uint32_t id)
-{
-    if (!_isInitialized)
-        return false;
-
-    const auto count = std::erase_if(_textEntities, [id](const auto& item) {
-        return item.id == id;
-    });
-
-    if (count > 0)
-    {
-        update();
-        return true;
-    }
-    return false;
-}
-
-void DrawingWidget::ClearText()
-{
-    if (!_isInitialized)
-        return;
-
-    _textEntities.clear();
-    update();
-}
-
-std::shared_ptr<DrawingEntity> DrawingWidget::GetEntity(const uint32_t id) const
-{
-    auto e = _entities.find(id);
-    if (e == _entities.end())
+    const auto it = _entities.find(id);
+    if (it == _entities.end())
         return nullptr;
 
-    return e->second;
+    return it->second;
 }
 
-void DrawingWidget::SetEntityAsMovable(const uint32_t id, const bool movable)
+void DrawingWidget::BringEntityToFront(const std::shared_ptr<IDrawingEntity>& entity)
 {
-    const auto entity = GetEntity(id);
-    if (!entity)
-        return;
-
-    entity->SetMovable(movable);
-}
-
-void DrawingWidget::SetEntityAsClickable(const uint32_t id, const bool clickable)
-{
-    const auto entity = GetEntity(id);
-    if (!entity)
-        return;
-
-    entity->SetClickable(clickable);
-}
-
-void DrawingWidget::SetEntityVisible(const uint32_t id, const bool visible)
-{
-    const auto entity = GetEntity(id);
-    if (!entity)
-        return;
-
-    entity->SetVisible(visible);
-    update();
-}
-
-void DrawingWidget::SetEntityOpacity(const uint32_t id, const float opacity)
-{
-    const auto entity = GetEntity(id);
-    if (!entity)
-        return;
-
-    entity->SetOpacity(opacity);
-    update();
-}
-
-float DrawingWidget::GetEntityOpacity(const uint32_t id) const
-{
-    const auto entity = GetEntity(id);
-    if (entity)
-        return entity->GetOpacity();
-    return 1.0f;
-}
-
-void DrawingWidget::SetEntityZIndex(const uint32_t id, const int zIndex)
-{
-    const auto entity = GetEntity(id);
-    if (!entity)
-        return;
-
-    entity->SetZIndex(zIndex);
-    _isOrderDirty = true;
-    update();
-}
-
-int DrawingWidget::GetEntityZIndex(const uint32_t id) const
-{
-    const auto entity = GetEntity(id);
-    if (entity)
-        return entity->GetZIndex();
-    return 0;
-}
-
-void DrawingWidget::BringEntityToFront(const uint32_t id)
-{
-    const auto entity = GetEntity(id);
     if (!entity || _orderedEntities.empty())
         return;
 
@@ -242,13 +136,15 @@ void DrawingWidget::BringEntityToFront(const uint32_t id)
     }
 
     entity->SetZIndex(maxZ + 1);
-    _isOrderDirty = true;
-    update();
 }
 
-void DrawingWidget::SendEntityToBack(const uint32_t id)
+void DrawingWidget::BringEntityToFront(const uint32_t id)
 {
-    const auto entity = GetEntity(id);
+    BringEntityToFront(GetEntity(id));
+}
+
+void DrawingWidget::SendEntityToBack(const std::shared_ptr<IDrawingEntity>& entity)
+{
     if (!entity || _orderedEntities.empty())
         return;
 
@@ -259,135 +155,18 @@ void DrawingWidget::SendEntityToBack(const uint32_t id)
     }
 
     entity->SetZIndex(minZ - 1);
-    _isOrderDirty = true;
-    update();
 }
 
-void DrawingWidget::EnsureEntitiesSorted()
+void DrawingWidget::SendEntityToBack(const uint32_t id)
 {
-    if (!_isOrderDirty)
-        return;
-
-    std::ranges::stable_sort(
-        _orderedEntities,
-        [](const auto& a, const auto& b) {
-            return a->GetZIndex() < b->GetZIndex();
-        });
-
-    _isOrderDirty = false;
+    SendEntityToBack(GetEntity(id));
 }
 
-void DrawingWidget::MoveEntityTo(const uint32_t id, const float x, const float y)
+void DrawingWidget::RecalculateLayout()
 {
-    if (!_isInitialized)
+    if (!_isInitialized || _maxSizeX == 0 || _maxSizeY == 0)
         return;
 
-    const auto entity = GetEntity(id);
-    if (!entity)
-        return;
-
-    entity->SetPosX(x);
-    entity->SetPosY(y);
-    update();
-}
-
-void DrawingWidget::ShowGrid(const bool enable)
-{
-    if (!_isInitialized)
-        return;
-
-    _showGrid = enable;
-    update();
-}
-
-void DrawingWidget::paintEvent(QPaintEvent *event)
-{
-    // Do not render anything until DrawingWidget is initialized.
-    if (!_isInitialized)
-        return;
-
-    event->accept();
-
-    EnsureEntitiesSorted();
-
-    QPen defaultPen;
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing, true);
-    painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
-
-    if (_showGrid)
-    {
-        for (uint32_t y = 0; y < _maxSizeY; ++y)
-        {
-            for (uint32_t x = 0; x < _maxSizeX; ++x)
-            {
-                const auto [posX, posY] = ConvertBlockToPixels(x, y);
-                painter.drawRect(posX, posY, _currentSizeX, _currentSizeY);
-            }
-        }
-    }
-
-    for (const auto& item : _orderedEntities)
-    {
-        if (!item->IsVisible())
-            continue;
-
-        const float sizeX = _currentSizeX * item->GetSizeX();
-        const float sizeY = _currentSizeY * item->GetSizeY();
-        const auto [x, y] = ConvertBlockToPixels(item->GetPosX(), item->GetPosY());
-        const auto image = item->GetImage();
-
-        const float opacity = item->GetOpacity();
-        const bool hasCustomOpacity = (opacity < 1.0f);
-        if (hasCustomOpacity)
-        {
-            painter.setOpacity(opacity);
-        }
-
-        if (image && !image->isNull())
-        {
-            painter.drawImage(QRectF(x, y, sizeX, sizeY), *image);
-        }
-
-        if (item->IsHighlighted())
-        {
-            QPen pen;
-            pen.setColor(item->GetHighlightColor());
-            pen.setWidth(_currentSizeX / 10);
-            painter.setPen(pen);
-            painter.drawRect(x, y, sizeX, sizeY);
-
-            painter.setPen(defaultPen);
-        }
-
-        if (hasCustomOpacity)
-        {
-            painter.setOpacity(1.0f);
-        }
-    }
-
-    for (const auto& item : _textEntities)
-    {
-        const auto [x, y] = ConvertBlockToPixels(item.x, item.y);
-
-        QFont font = painter.font();
-        font.setPixelSize(item.pixelSize * _currentSizeX);
-        painter.setFont(font);
-
-        QPen pen(item.color);
-        painter.setPen(pen);
-        painter.drawText(x, y, item.text);
-    }
-}
-
-void DrawingWidget::resizeEvent(QResizeEvent *event)
-{
-    if (!_isInitialized)
-        return;
-
-    event->accept();
-
-    // Size of one block (in pixels)
     const float x = width() / static_cast<float>(_maxSizeX);
     const float y = height() / static_cast<float>(_maxSizeY);
 
@@ -399,35 +178,134 @@ void DrawingWidget::resizeEvent(QResizeEvent *event)
     _currentOffsetY = (height() - oneBlock * _maxSizeY) * 0.5f;
 }
 
-void DrawingWidget::mousePressEvent(QMouseEvent *event)
+void DrawingWidget::EnsureEntitiesSorted()
+{
+    if (!_isOrderDirty)
+        return;
+
+    std::ranges::stable_sort(
+        _orderedEntities,
+        [](const auto& a, const auto& b)
+        {
+            return a->GetZIndex() < b->GetZIndex();
+        });
+
+    _isOrderDirty = false;
+}
+
+void DrawingWidget::ShowGrid(const bool enable)
+{
+    if (!_isInitialized)
+        return;
+
+    _showGrid = enable;
+    update();
+}
+
+void DrawingWidget::paintEvent(QPaintEvent* event)
+{
+    if (!_isInitialized)
+        return;
+
+    event->accept();
+
+    EnsureEntitiesSorted();
+
+    const QPen defaultPen;
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+
+    if (_showGrid)
+    {
+        painter.setPen(defaultPen);
+        for (uint32_t y = 0; y < _maxSizeY; ++y)
+        {
+            for (uint32_t x = 0; x < _maxSizeX; ++x)
+            {
+                const QPointF pos = ConvertBlockToPixels(static_cast<float>(x), static_cast<float>(y));
+                painter.drawRect(QRectF(pos.x(), pos.y(), _currentSizeX, _currentSizeY));
+            }
+        }
+    }
+
+    for (const auto& item : _orderedEntities)
+    {
+        if (!item->IsVisible())
+            continue;
+
+        const QPointF pos = ConvertBlockToPixels(item->GetPosX(), item->GetPosY());
+        const QRectF targetRect(
+            pos.x(),
+            pos.y(),
+            _currentSizeX * item->GetSizeX(),
+            _currentSizeY * item->GetSizeY());
+
+        const float opacity = item->GetOpacity();
+        const bool hasCustomOpacity = (opacity < 1.0f);
+        if (hasCustomOpacity)
+        {
+            painter.setOpacity(opacity);
+        }
+
+        item->Draw(painter, targetRect, _currentSizeX);
+        painter.setPen(defaultPen);
+
+        if (item->IsHighlighted())
+        {
+            QPen pen;
+            pen.setColor(item->GetHighlightColor());
+            pen.setWidthF(std::max(1.0f, _currentSizeX / 10.0f));
+            painter.setPen(pen);
+            painter.drawRect(targetRect);
+            painter.setPen(defaultPen);
+        }
+
+        if (hasCustomOpacity)
+        {
+            painter.setOpacity(1.0f);
+        }
+    }
+}
+
+void DrawingWidget::resizeEvent(QResizeEvent* event)
+{
+    if (!_isInitialized)
+        return;
+
+    event->accept();
+    RecalculateLayout();
+}
+
+void DrawingWidget::mousePressEvent(QMouseEvent* event)
 {
     if (!_isInitialized)
         return;
 
     const auto clickedEntity = GetEntityByPosition(event->pos());
+    if (!clickedEntity)
+        return;
 
-    if (clickedEntity)
+    const auto [clickedBlockX, clickedBlockY] = ConvertPixelsToBlock(event->pos());
+
+    _clickedEntities[event->button()] = ClickedData{
+        clickedBlockX - clickedEntity->GetPosX(),
+        clickedBlockY - clickedEntity->GetPosY(),
+        clickedEntity
+    };
+
+    if (clickedEntity->IsMovable() && event->button() == Qt::LeftButton)
     {
-        const auto [clickedBlockX, clickedBlockY] = ConvertPixelsToBlock(event->pos());
+        BringEntityToFront(clickedEntity);
+    }
 
-        _clickedEntities[event->button()] = ClickedData{
-            clickedBlockX - clickedEntity->GetPosX(),
-            clickedBlockY - clickedEntity->GetPosY(),
-            clickedEntity
-        };
-
-        if (clickedEntity->IsMovable() && event->button() == Qt::LeftButton)
-        {
-            BringEntityToFront(clickedEntity->GetId());
-            update();
-        }
-
-        if (clickedEntity->IsClickable())
-            _entityPressedEvent.Fire(clickedEntity);
+    if (clickedEntity->IsClickable())
+    {
+        _entityPressedEvent.Fire(clickedEntity);
     }
 }
 
-void DrawingWidget::mouseReleaseEvent(QMouseEvent *event)
+void DrawingWidget::mouseReleaseEvent(QMouseEvent* event)
 {
     if (!_isInitialized)
         return;
@@ -445,7 +323,7 @@ void DrawingWidget::mouseReleaseEvent(QMouseEvent *event)
     _clickedEntities.erase(item);
 }
 
-void DrawingWidget::mouseMoveEvent(QMouseEvent *event)
+void DrawingWidget::mouseMoveEvent(QMouseEvent* event)
 {
     if (!_isInitialized)
         return;
@@ -459,12 +337,10 @@ void DrawingWidget::mouseMoveEvent(QMouseEvent *event)
         return;
 
     const auto [posX, posY] = ConvertPixelsToBlock(event->pos());
-    clickedData.entity->SetPosX(posX - clickedData.clickedOffsetX);
-    clickedData.entity->SetPosY(posY - clickedData.clickedOffsetY);
-    update();
+    clickedData.entity->SetPos(posX - clickedData.clickedOffsetX, posY - clickedData.clickedOffsetY);
 }
 
-std::shared_ptr<DrawingEntity> DrawingWidget::GetEntityByPosition(const QPoint& position)
+std::shared_ptr<IDrawingEntity> DrawingWidget::GetEntityByPosition(const QPoint& position)
 {
     EnsureEntitiesSorted();
 
@@ -472,10 +348,7 @@ std::shared_ptr<DrawingEntity> DrawingWidget::GetEntityByPosition(const QPoint& 
     for (auto it = _orderedEntities.rbegin(); it != _orderedEntities.rend(); ++it)
     {
         const auto& entity = *it;
-        if (!entity->IsVisible())
-            continue;
-
-        if (!entity->IsClickable() && !entity->IsMovable())
+        if (!entity->IsInteractive())
             continue;
 
         if (IsPositionInsideEntity(entity, position))
@@ -485,29 +358,29 @@ std::shared_ptr<DrawingEntity> DrawingWidget::GetEntityByPosition(const QPoint& 
     return nullptr;
 }
 
-bool DrawingWidget::IsPositionInsideEntity(const std::shared_ptr<DrawingEntity>& entity, const QPoint& position)
+bool DrawingWidget::IsPositionInsideEntity(const std::shared_ptr<IDrawingEntity>& entity, const QPoint& position) const
 {
-    const auto [entityX, entityY] = ConvertBlockToPixels(entity->GetPosX(), entity->GetPosY());
-    const float entitySizeX = entityX + _currentSizeX * entity->GetSizeX();
-    const float entitySizeY = entityY + _currentSizeY * entity->GetSizeY();
+    const QPointF entityPos = ConvertBlockToPixels(entity->GetPosX(), entity->GetPosY());
+    const float entityMaxX = entityPos.x() + _currentSizeX * entity->GetSizeX();
+    const float entityMaxY = entityPos.y() + _currentSizeY * entity->GetSizeY();
 
-    if (entityX > position.x() || entitySizeX < position.x())
+    if (entityPos.x() > position.x() || entityMaxX < position.x())
         return false;
 
-    if (entityY > position.y() || entitySizeY < position.y())
+    if (entityPos.y() > position.y() || entityMaxY < position.y())
         return false;
 
     return true;
 }
 
-QPoint DrawingWidget::ConvertBlockToPixels(float x, float y)
+QPointF DrawingWidget::ConvertBlockToPixels(const float x, const float y) const
 {
-    const int pixelsX = x * _currentSizeX + _currentOffsetX;
-    const int pixelsY = y * _currentSizeY + _currentOffsetY;
+    const float pixelsX = x * _currentSizeX + _currentOffsetX;
+    const float pixelsY = y * _currentSizeY + _currentOffsetY;
     return {pixelsX, pixelsY};
 }
 
-std::pair<float, float> DrawingWidget::ConvertPixelsToBlock(const QPoint& position)
+std::pair<float, float> DrawingWidget::ConvertPixelsToBlock(const QPoint& position) const
 {
     if (_currentSizeX <= 0.0f || _currentSizeY <= 0.0f)
         return {0.0f, 0.0f};

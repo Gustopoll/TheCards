@@ -32,13 +32,13 @@ void Game::StartNewRound()
 void Game::SubscribeToEvents()
 {
     _drawingWidget->GetEntityPressedEvent().Subscribe(
-        [this](std::shared_ptr<DrawingEntity> entity)
+        [this](std::shared_ptr<IDrawingEntity> entity)
         {
             _buttonView->OnEntityPressed(entity);
         });
 
     _drawingWidget->GetEntityReleasedEvent().Subscribe(
-        [this](std::shared_ptr<DrawingEntity> entity)
+        [this](std::shared_ptr<IDrawingEntity> entity)
         {
             _buttonView->OnEntityReleased(entity);
         });

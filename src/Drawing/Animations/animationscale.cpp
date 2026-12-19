@@ -2,7 +2,7 @@
 #include <QDebug>
 
 AnimationScale::AnimationScale(
-    std::shared_ptr<DrawingEntity> entity, DrawingWidget* drawingWidget, QObject *parent) :
+    std::shared_ptr<IDrawingEntity> entity, DrawingWidget* drawingWidget, QObject *parent) :
     QObject(parent),
     _entity(entity),
     _drawingWidget(drawingWidget)
@@ -22,9 +22,8 @@ void AnimationScale::Start()
     _destinationSizeY = _entity->GetSizeY() * _targetScale;
 
     if (_speed == 0)
-    {   
-        _entity->SetSizeX(_destinationSizeX);
-        _entity->SetSizeY(_destinationSizeY);
+    {
+        _entity->SetSize(_destinationSizeX, _destinationSizeY);
         SetFinalPosition();
         Stop();
         return;

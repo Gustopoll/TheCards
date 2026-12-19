@@ -46,7 +46,7 @@ void EnemyView::ShowEnemy(
             : slot.x - 0.6;
         float posY = slot.y - 0.75;
 
-        _drawingWidget->CreateEntity(backgrounds[Assets::Backgrounds::kEnemyBackground], posX, posY, 5, 2);
+        _drawingWidget->CreateImageEntity(backgrounds[Assets::Backgrounds::kEnemyBackground], posX, posY, 5, 2);
     }
 
     float cardWidth = 0.5f;
@@ -68,7 +68,7 @@ void EnemyView::ShowEnemy(
         float x = slot.x + col * step;
         float y = slot.y + row * rowSpacing;
 
-        _drawingWidget->CreateEntity(
+        _drawingWidget->CreateImageEntity(
             backCardImage,
             x,
             y,
@@ -80,5 +80,5 @@ void EnemyView::ShowEnemy(
         ? slot.x - slotWidth + 0.3
         : slot.x;
 
-    _drawingWidget->ShowText(enemy.name, textPosX, slot.y - 0.3, 0.25, Qt::blue);
+    _drawingWidget->CreateTextEntity(enemy.name, textPosX, slot.y - 0.3, 0.25, Qt::blue);
 }

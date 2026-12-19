@@ -10,21 +10,21 @@
 class AnimationScale;
 class AnimationRotate;
 class DrawingWidget;
-class DrawingEntity;
+class IDrawingEntity;
 
 class AnimationManager
 {
 public:
     using OnAnimationFinishedEvent = EventHandler<
         //! Entity that just finished animation process.
-        std::shared_ptr<DrawingEntity>>;
+        std::shared_ptr<IDrawingEntity>>;
 
     AnimationManager(DrawingWidget* drawingWidget);
     ~AnimationManager();
 
     //! Perform the animation process.
     void Start(
-        std::shared_ptr<DrawingEntity> entity,
+        std::shared_ptr<IDrawingEntity> entity,
         AnimationType animationIndex);
 
     OnAnimationFinishedEvent::Subscriber& GetOnAnimationFinishEvent()
@@ -39,7 +39,7 @@ private:
     //! @param animationIndex Index of animation.
     //! @return Animation or nullptr when given animation does not exist.
     std::optional<std::shared_ptr<IAnimation>> GetAnimation(
-        std::shared_ptr<DrawingEntity> drawingEntity,
+        std::shared_ptr<IDrawingEntity> drawingEntity,
         AnimationType animationIndex);
 
     //! Calls when animation ends.

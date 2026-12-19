@@ -1,6 +1,7 @@
 #include "animationrotate.h"
+#include "src/Drawing/Entities/imageentity.h"
 
-AnimationRotate::AnimationRotate(std::shared_ptr<DrawingEntity> entity, DrawingWidget *drawingWidget, QObject *parent) :
+AnimationRotate::AnimationRotate(std::shared_ptr<IDrawingEntity> entity, DrawingWidget *drawingWidget, QObject *parent) :
     QObject(parent),
     _entity(entity),
     _drawingWidget(drawingWidget)
@@ -94,7 +95,10 @@ void AnimationRotate::OnUpdateTimer()
                 SetSize(0);
                 _state = State::Expanding;
                 if (_image)
-                    _entity->SetImage(_image);
+                {
+                    if (const auto imageEntity = std::dynamic_pointer_cast<ImageEntity>(_entity))
+                        imageEntity->SetImage(_image);
+                }
                 break;
             }
 

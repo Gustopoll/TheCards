@@ -17,7 +17,7 @@ AnimationManager::~AnimationManager()
 }
 
 void AnimationManager::Start(
-    std::shared_ptr<DrawingEntity> entity,
+    std::shared_ptr<IDrawingEntity> entity,
     const AnimationType animationIndex)
 {
     if (const auto animationOpt = GetAnimation(entity, animationIndex))
@@ -37,7 +37,7 @@ void AnimationManager::Start(
 }
 
 std::optional<std::shared_ptr<IAnimation>> AnimationManager::GetAnimation(
-    std::shared_ptr<DrawingEntity> drawingEntity,
+    std::shared_ptr<IDrawingEntity> drawingEntity,
     AnimationType animationIndex)
 {
     if (!drawingEntity)

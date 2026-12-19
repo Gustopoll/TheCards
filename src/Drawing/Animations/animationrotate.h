@@ -1,7 +1,7 @@
 #ifndef ANIMATIONROTATE_H
 #define ANIMATIONROTATE_H
 
-#include "src/Drawing/Entities/drawingentity.h"
+#include "src/Drawing/Entities/IDrawingEntity.h"
 #include "src/Drawing/Widgets/drawingwidget.h"
 #include "IAnimation.h"
 
@@ -26,7 +26,7 @@ public:
         End
     };
 
-    AnimationRotate(std::shared_ptr<DrawingEntity> entity, DrawingWidget* drawingWidget, QObject *parent = nullptr);
+    AnimationRotate(std::shared_ptr<IDrawingEntity> entity, DrawingWidget* drawingWidget, QObject *parent = nullptr);
     ~AnimationRotate() = default;
 
     void Start() override;
@@ -39,7 +39,7 @@ public:
     void SetNewImage(std::shared_ptr<QImage> image) {_image = image;}
 private:
     //! The entity being animated.
-    std::shared_ptr<DrawingEntity> _entity;
+    std::shared_ptr<IDrawingEntity> _entity;
 
     //! Widget to draw animation.
     DrawingWidget* _drawingWidget;

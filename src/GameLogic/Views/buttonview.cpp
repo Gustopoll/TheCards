@@ -1,7 +1,7 @@
 #include "buttonview.h"
 
 #include "src/Drawing/Widgets/drawingwidget.h"
-#include "src/Drawing/Entities/drawingentity.h"
+#include "src/Drawing/Entities/IDrawingEntity.h"
 #include "src/Utils/datapreloader.h"
 #include "src/Utils/assets.h"
 
@@ -25,26 +25,27 @@ void ButtonView::Show()
     const auto noCardsImage = buttonsImages[Assets::Buttons::kNoCards];
     const auto backCardImage = buttonsImages[Assets::Buttons::kBackCard];
 
-    auto buttonId = _drawingWidget->CreateEntity(endTurnImage, 0, 5, 1, 1);
-    _drawingWidget->SetEntityAsClickable(buttonId);
+    auto endTurnButton = _drawingWidget->CreateImageEntity(endTurnImage, 0, 5, 1, 1);
+    if (endTurnButton)
+        endTurnButton->SetClickable(true);
 
-    buttonId = _drawingWidget->CreateEntity(noCardsImage, 8.5, 1, 2, 3);
-    _drawingWidget->SetEntityAsClickable(buttonId);
+    auto noCardsButton = _drawingWidget->CreateImageEntity(noCardsImage, 8.5, 1, 2, 3);
+    if (noCardsButton)
+        noCardsButton->SetClickable(true);
 
-    buttonId = _drawingWidget->CreateEntity(backCardImage, 5.5, 1, 2, 3);
-    _drawingWidget->SetEntityAsClickable(buttonId);
+    auto backCardButton = _drawingWidget->CreateImageEntity(backCardImage, 5.5, 1, 2, 3);
+    if (backCardButton)
+        backCardButton->SetClickable(true);
 }
 
-void ButtonView::OnEntityPressed(std::shared_ptr<DrawingEntity> entity)
+void ButtonView::OnEntityPressed(std::shared_ptr<IDrawingEntity> entity)
 {
     qDebug() << entity->GetId() << " is pressed";
     entity->HighlightBorders(Qt::yellow);
-    _drawingWidget->update();
 }
 
-void ButtonView::OnEntityReleased(std::shared_ptr<DrawingEntity> entity)
+void ButtonView::OnEntityReleased(std::shared_ptr<IDrawingEntity> entity)
 {
     qDebug() << entity->GetId() << " is released";
     entity->ResetHighlightedBorders();
-    _drawingWidget->update();
 }

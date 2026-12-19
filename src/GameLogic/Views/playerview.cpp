@@ -56,7 +56,8 @@ void PlayerView::ShowCards(
     for (uint32_t i = 0; i < cards.size(); ++i)
     {
         float x = startPosX - i * step;
-        const auto id = _drawingWidget->CreateEntity(cards[i], x, startPosY, cardWidth, cardHeight);
-        _drawingWidget->SetEntityAsMovable(id);
+        const auto card = _drawingWidget->CreateImageEntity(cards[i], x, startPosY, cardWidth, cardHeight);
+        if (card)
+            card->SetMovable(true);
     }
 }

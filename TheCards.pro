@@ -15,7 +15,9 @@ SOURCES += \
     src/Drawing/Animations/animationmanager.cpp \
     src/Drawing/Animations/animationrotate.cpp \
     src/Drawing/Animations/animationscale.cpp \
-    src/Drawing/Entities/drawingentity.cpp \
+    src/Drawing/Entities/IDrawingEntity.cpp \
+    src/Drawing/Entities/imageentity.cpp \
+    src/Drawing/Entities/textentity.cpp \
     src/Drawing/Widgets/drawingwidget.cpp \
     src/GameLogic/Core/game.cpp \
     src/GameLogic/Core/round.cpp \
@@ -43,7 +45,9 @@ HEADERS += \
     src/Drawing/Animations/animationmanager.h \
     src/Drawing/Animations/animationrotate.h \
     src/Drawing/Animations/animationscale.h \
-    src/Drawing/Entities/drawingentity.h \
+    src/Drawing/Entities/IDrawingEntity.h \
+    src/Drawing/Entities/imageentity.h \
+    src/Drawing/Entities/textentity.h \
     src/Drawing/Widgets/drawingwidget.h \
     src/GameLogic/Core/game.h \
     src/GameLogic/Core/round.h \

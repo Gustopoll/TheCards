@@ -1,7 +1,7 @@
 #ifndef ANIMATIONSCALE_H
 #define ANIMATIONSCALE_H
 
-#include "src/Drawing/Entities/drawingentity.h"
+#include "src/Drawing/Entities/IDrawingEntity.h"
 #include "src/Drawing/Widgets/drawingwidget.h"
 #include "IAnimation.h"
 #include <QObject>
@@ -11,7 +11,7 @@ class AnimationScale : public QObject, public IAnimation
 {
     Q_OBJECT
 public:
-    AnimationScale(std::shared_ptr<DrawingEntity> entity, DrawingWidget* drawingWidget, QObject *parent = nullptr);
+    AnimationScale(std::shared_ptr<IDrawingEntity> entity, DrawingWidget* drawingWidget, QObject *parent = nullptr);
     ~AnimationScale() = default;
 
     void Start() override;
@@ -21,7 +21,7 @@ public:
     void SetTargetScale(float scale) {_targetScale = scale;};
 private:
     //! The entity being animated.
-    std::shared_ptr<DrawingEntity> _entity;
+    std::shared_ptr<IDrawingEntity> _entity;
 
     //! Widget to draw animation.
     DrawingWidget* _drawingWidget;

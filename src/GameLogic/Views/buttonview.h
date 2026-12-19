@@ -4,7 +4,7 @@
 #include <memory>
 
 class DrawingWidget;
-class DrawingEntity;
+class IDrawingEntity;
 class DataPreloader;
 
 class ButtonView
@@ -16,8 +16,8 @@ public:
 
     void Show();
 
-    void OnEntityPressed(std::shared_ptr<DrawingEntity> entity);
-    void OnEntityReleased(std::shared_ptr<DrawingEntity> entity);
+    void OnEntityPressed(std::shared_ptr<IDrawingEntity> entity);
+    void OnEntityReleased(std::shared_ptr<IDrawingEntity> entity);
 
 private:
     DrawingWidget* _drawingWidget;
