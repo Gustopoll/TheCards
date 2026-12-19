@@ -7,7 +7,7 @@
 
 SettingsScreen::SettingsScreen(
     ScreenManager& screenManager,
-    SettingsController& settings,
+    Settings::SettingsManager& settings,
     QWidget *parent)
     : ScreenWidget(parent)
     , ui(new Ui::SettingsScreen)
@@ -25,8 +25,8 @@ SettingsScreen::~SettingsScreen()
 
 void SettingsScreen::OnScreenActive()
 {
-    ui->serverPort->setText(QString(_settings.GetSettingValue(Settings::Network::ServerPort).c_str()));
-    ui->checkBoxFullscreen->setChecked(_settings.GetSettingValue(Settings::General::Fullscreen) == "true");
+    ui->serverPort->setText(QString::fromStdString(_settings.GetValue(Settings::Network::kServerPort)));
+    ui->checkBoxFullscreen->setChecked(_settings.GetValue(Settings::General::kFullscreen) == "true");
 }
 
 void SettingsScreen::OnScreenInactive()
@@ -44,7 +44,7 @@ void SettingsScreen::on_pushButton_clicked()
 
 void SettingsScreen::on_serverPort_textChanged()
 {
-    _settings.SetSettingValue(Settings::Network::ServerPort, ui->serverPort->text().toStdString());
+    _settings.SetValue(Settings::Network::kServerPort, ui->serverPort->text().toStdString());
 }
 
 void SettingsScreen::on_checkBoxFullscreen_checkStateChanged(const Qt::CheckState &arg1)
@@ -54,12 +54,12 @@ void SettingsScreen::on_checkBoxFullscreen_checkStateChanged(const Qt::CheckStat
     {
         qDebug() << "on";
         ui->checkBoxFullscreen->setText("On");
-        _settings.SetSettingValue(Settings::General::Fullscreen, "true");
+        _settings.SetValue(Settings::General::kFullscreen, "true");
     }
     else
     {
         qDebug() << "off";
         ui->checkBoxFullscreen->setText("Off");
-        _settings.SetSettingValue(Settings::General::Fullscreen, "false");
+        _settings.SetValue(Settings::General::kFullscreen, "false");
     }
 }

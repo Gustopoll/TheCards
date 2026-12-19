@@ -2,7 +2,7 @@
 #define SETTINGSSCREEN_H
 
 #include "src/Screens/screenmanager.h"
-#include "src/Settings/settingscontroller.h"
+#include "src/Settings/settingsmanager.h"
 
 #include <QWidget>
 
@@ -17,7 +17,7 @@ class SettingsScreen : public ScreenWidget
 public:
     SettingsScreen(
         ScreenManager& screenManager,
-        SettingsController& settings,
+        Settings::SettingsManager& settings,
         QWidget *parent = nullptr);
     ~SettingsScreen() override;
 
@@ -35,7 +35,7 @@ private:
     Ui::SettingsScreen *ui;
 
     ScreenManager& _screenManager;
-    SettingsController& _settings;
+    Settings::SettingsManager& _settings;
 
     QWidget* _parent = nullptr;
 };

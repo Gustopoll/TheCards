@@ -25,12 +25,12 @@ MainScreen::MainScreen(QWidget *parent)
     _notificationManager.Initialize(this);
     _screenManager.Initialize(this, ui->stackedWidget);
     _screenManager.CreateScreen(ScreenState::Game, new GameScreen(_screenManager, _dataPreloader, this));
-    _screenManager.CreateScreen(ScreenState::Settings, new SettingsScreen(_screenManager, _settingsController, this));
+    _screenManager.CreateScreen(ScreenState::Settings, new SettingsScreen(_screenManager, _settingsManager, this));
 
-    _settingsController.GetSettingChangedEvent().Subscribe(
+    _settingsManager.GetSettingChangedEvent().Subscribe(
         [this](const std::string& path, const std::string& value)
         {
-            if (path != Settings::General::Fullscreen)
+            if (path != Settings::General::kFullscreen.path)
                 return;
 
             if (value == "true")
@@ -79,7 +79,7 @@ void MainScreen::OnLoadingFinished()
     show();
     _loadingScreen->hide();
     _loadingScreen->deleteLater();
-    _settingsController.Load();
+    _settingsManager.Load();
     _screenManager.ShowScreen(ScreenState::Game);
 }
 

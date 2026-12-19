@@ -33,8 +33,8 @@ SOURCES += \
     src/Screens/SettingsScreen/settingsscreen.cpp \
     src/Screens/screenmanager.cpp \
     src/Screens/stylesheetcontroller.cpp \
-    src/Settings/settingscontroller.cpp \
-    src/Settings/settingswriter.cpp \
+    src/Settings/settingsmanager.cpp \
+    src/Settings/storage.cpp \
     src/Utils/datapreloader.cpp \
     src/Utils/eventhandler.cpp \
     src/main.cpp
@@ -64,9 +64,9 @@ HEADERS += \
     src/Screens/screenmanager.h \
     src/Screens/screenwidget.h \
     src/Screens/stylesheetcontroller.h \
+    src/Settings/settingsmanager.h \
     src/Settings/settings.h \
-    src/Settings/settingscontroller.h \
-    src/Settings/settingswriter.h \
+    src/Settings/storage.h \
     src/Utils/assets.h \
     src/Utils/datapreloader.h \
     src/Utils/eventhandler.h

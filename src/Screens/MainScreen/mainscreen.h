@@ -4,7 +4,7 @@
 #include "src/Screens/Loadings/loadingscreen.h"
 #include "src/Screens/Notifications/notificationmanager.h"
 #include "src/Screens/screenmanager.h"
-#include "src/Settings/settingscontroller.h"
+#include "src/Settings/settingsmanager.h"
 #include "src/Utils/datapreloader.h"
 
 #include <QMainWindow>
@@ -34,7 +34,7 @@ private:
 
     void closeEvent(QCloseEvent *event) override;
 
-    SettingsController _settingsController;
+    Settings::SettingsManager _settingsManager;
 
     DataPreloader _dataPreloader;
 
