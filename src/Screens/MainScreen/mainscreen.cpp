@@ -9,7 +9,6 @@
 #include "src/Screens/Loadings/loadingscreen.h"
 #include "src/Settings/settings.h"
 
-#include <QScreen>
 #include <QDebug>
 
 MainScreen::MainScreen(QWidget *parent)
@@ -34,24 +33,9 @@ MainScreen::MainScreen(QWidget *parent)
                 return;
 
             if (value == "true")
-            {
-                // TODO add new setting to select available screen e.g. qDebug() << QGuiApplication::screens();
-                hide();
-                const auto* screen = QGuiApplication::primaryScreen();
-                setGeometry(screen->virtualGeometry());
-                setWindowFlags(Qt::FramelessWindowHint /*| Qt::WindowStaysOnTopHint*/);
-
-                if (_loadingScreen)
-                    show();
-            }
+                showFullScreen();
             else
-            {
-                hide();
-                setWindowFlags(Qt::Window /*| Qt::WindowStaysOnTopHint*/);
-
-                if (_loadingScreen)
-                    show();
-            }
+                showNormal();
         });
 }
 
@@ -76,9 +60,10 @@ void MainScreen::closeEvent(QCloseEvent *event)
 
 void MainScreen::OnLoadingFinished()
 {
-    show();
     _loadingScreen->hide();
     _loadingScreen->deleteLater();
+    _loadingScreen = nullptr;
+
     _settingsManager.Load();
     _screenManager.ShowScreen(ScreenState::Game);
 }
