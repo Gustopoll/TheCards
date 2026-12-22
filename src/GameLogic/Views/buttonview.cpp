@@ -13,9 +13,20 @@ ButtonView::ButtonView(
     : _drawingWidget(drawingWidget)
     , _dataPreloader(dataPreloader)
 {
+    _drawingWidget->GetEntityPressedEvent().Subscribe(
+        [this](std::shared_ptr<IDrawingEntity> entity)
+        {
+            OnEntityPressed(entity);
+        });
+
+    _drawingWidget->GetEntityReleasedEvent().Subscribe(
+        [this](std::shared_ptr<IDrawingEntity> entity)
+        {
+            OnEntityReleased(entity);
+        });
 }
 
-void ButtonView::Show()
+void ButtonView::Show(Round& round)
 {
     const auto buttonsImages = _dataPreloader.GetPreloadedImages(Assets::Buttons::kGroup);
     if (buttonsImages.empty())
@@ -27,15 +38,37 @@ void ButtonView::Show()
 
     auto endTurnButton = _drawingWidget->CreateImageEntity(endTurnImage, 0, 5, 1, 1);
     if (endTurnButton)
+    {
         endTurnButton->SetClickable(true);
+        _endTurnButtonId = endTurnButton->GetId();
+    }
 
-    auto noCardsButton = _drawingWidget->CreateImageEntity(noCardsImage, 8.5, 1, 2, 3);
-    if (noCardsButton)
-        noCardsButton->SetClickable(true);
+    const auto cardImages = _dataPreloader.GetPreloadedImages(Assets::Cards::kGroup);
+    if (cardImages.empty())
+        return;
 
-    auto backCardButton = _drawingWidget->CreateImageEntity(backCardImage, 5.5, 1, 2, 3);
-    if (backCardButton)
-        backCardButton->SetClickable(true);
+    int discardIndex = round.GetTopDiscardCardIndex();
+    auto discardImage = discardIndex == -1
+        ? noCardsImage
+        : cardImages[discardIndex];
+
+    auto discardButton = _drawingWidget->CreateImageEntity(discardImage, 8.5, 1, 2, 3);
+    if (discardButton)
+    {
+        discardButton->SetClickable(true);
+        _discardedCardId = discardButton->GetId();
+    }
+
+    auto drawImages = round.GetTopDrawCardIndex() == -1
+        ? noCardsImage
+        : backCardImage;
+
+    auto drawButton = _drawingWidget->CreateImageEntity(drawImages, 5.5, 1, 2, 3);
+    if (drawButton)
+    {
+        drawButton->SetClickable(true);
+        _drawCardId = drawButton->GetId();
+    }
 }
 
 void ButtonView::OnEntityPressed(std::shared_ptr<IDrawingEntity> entity)
@@ -48,4 +81,24 @@ void ButtonView::OnEntityReleased(std::shared_ptr<IDrawingEntity> entity)
 {
     qDebug() << entity->GetId() << " is released";
     entity->ResetHighlightedBorders();
+
+    const auto clickedId = entity->GetId();
+
+    if (_endTurnButtonId == clickedId)
+    {
+        qDebug() << "end button clicked";
+        _endTurnClickedEvent.Fire();
+    }
+
+    if (_drawCardId == clickedId)
+    {
+        qDebug() << "draw card clicked";
+        _drawCardEvent.Fire();
+    }
+
+    if (_discardedCardId == clickedId)
+    {
+        qDebug() << "discarded clicked";
+        _discardedCardEvent.Fire();
+    }
 }

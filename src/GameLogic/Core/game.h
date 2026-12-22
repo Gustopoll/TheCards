@@ -22,6 +22,7 @@ public:
     void StartNewRound();
 
 private:
+
     void SubscribeToEvents();
 
     int _numberOfPlayers;

@@ -1,7 +1,10 @@
 #include "game.h"
 
 #include "src/Drawing/Widgets/drawingwidget.h"
+#include "src/GameLogic/Core/playerinput.h"
 #include "src/Utils/datapreloader.h"
+
+#include <vector>
 
 Game::Game(
     int numberOfPlayers,
@@ -15,31 +18,46 @@ Game::Game(
     _enemyView.emplace(_drawingWidget, _dataPreloader);
     _playerView.emplace(_drawingWidget, _dataPreloader);
 
-    _buttonView->Show();
+    SubscribeToEvents();
+
     _enemyView->Show({ {"Player1", 16}, {"Player2", 20}, {"Player3", 22}, {"Player4", 16}});
     _playerView->ShowCards();
 
-    SubscribeToEvents();
     StartNewRound();
 }
 
 void Game::StartNewRound()
 {
-    _currentRound.emplace();
-    _currentRound->Start();
+    auto a = std::vector<std::pair<std::string, int>>({
+        std::make_pair("Player1", 5),
+        std::make_pair("Player2", 5),
+        std::make_pair("Player3", 5),
+        std::make_pair("Player4", 5)});
+
+    _currentRound.emplace(a);
+    _buttonView->Show(*_currentRound);
 }
 
 void Game::SubscribeToEvents()
 {
-    _drawingWidget->GetEntityPressedEvent().Subscribe(
-        [this](std::shared_ptr<IDrawingEntity> entity)
+    _buttonView->GetEndTurnClickedEvent().Subscribe(
+        [this]()
         {
-            _buttonView->OnEntityPressed(entity);
+            if (_currentRound)
+                _currentRound->HandleInput(PlayerInput::EndTurn);
         });
 
-    _drawingWidget->GetEntityReleasedEvent().Subscribe(
-        [this](std::shared_ptr<IDrawingEntity> entity)
+    _buttonView->GetDrawCardEvent().Subscribe(
+        [this]()
         {
-            _buttonView->OnEntityReleased(entity);
+            if (_currentRound)
+                _currentRound->HandleInput(PlayerInput::DrawPileClick);
+        });
+
+    _buttonView->GetDiscardedCardEvent().Subscribe(
+        [this]()
+        {
+            if (_currentRound)
+                _currentRound->HandleInput(PlayerInput::DiscardPileClick);
         });
 }

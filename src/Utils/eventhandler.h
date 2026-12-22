@@ -44,7 +44,8 @@ public:
 
     void Fire(Args... args)
     {
-        for (auto& [id, cb] : _callbacks)
+        const auto callbacksCopy = _callbacks;
+        for (const auto& [id, cb] : callbacksCopy)
         {
             cb(args...);
         }

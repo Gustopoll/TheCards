@@ -22,6 +22,9 @@ SOURCES += \
     src/GameLogic/Core/game.cpp \
     src/GameLogic/Core/round.cpp \
     src/GameLogic/Core/turn.cpp \
+    src/GameLogic/Models/card.cpp \
+    src/GameLogic/Models/deck.cpp \
+    src/GameLogic/Models/player.cpp \
     src/GameLogic/Views/buttonview.cpp \
     src/GameLogic/Views/enemyview.cpp \
     src/GameLogic/Views/playerview.cpp \
@@ -50,8 +53,12 @@ HEADERS += \
     src/Drawing/Entities/textentity.h \
     src/Drawing/Widgets/drawingwidget.h \
     src/GameLogic/Core/game.h \
+    src/GameLogic/Core/playerinput.h \
     src/GameLogic/Core/round.h \
     src/GameLogic/Core/turn.h \
+    src/GameLogic/Models/card.h \
+    src/GameLogic/Models/deck.h \
+    src/GameLogic/Models/player.h \
     src/GameLogic/Views/buttonview.h \
     src/GameLogic/Views/enemyview.h \
     src/GameLogic/Views/playerview.h \
