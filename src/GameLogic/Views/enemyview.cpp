@@ -1,5 +1,6 @@
 #include "enemyview.h"
 
+#include "src/Drawing/Entities/IDrawingEntity.h"
 #include "src/Drawing/Widgets/drawingwidget.h"
 #include "src/Utils/datapreloader.h"
 #include "src/Utils/assets.h"
@@ -12,10 +13,34 @@ EnemyView::EnemyView(
 {
 }
 
+EnemyView::~EnemyView()
+{
+    Clear();
+}
+
+void EnemyView::Clear()
+{
+    if (!_drawingWidget)
+    {
+        _entities.clear();
+        return;
+    }
+
+    for (const auto& entity : _entities)
+        _drawingWidget->RemoveEntity(entity);
+
+    _entities.clear();
+}
+
 void EnemyView::Show(const std::vector<Enemy>& enemies)
 {
+    Clear();
+
+    if (!_drawingWidget)
+        return;
+
     const size_t count = std::min(enemies.size(), _slots.size());
-    if (count <= 0)
+    if (count == 0)
         return;
 
     const auto buttonsImages = _dataPreloader.GetPreloadedImages(Assets::Buttons::kGroup);
@@ -37,6 +62,9 @@ void EnemyView::ShowEnemy(
     const Enemy& enemy,
     const std::shared_ptr<QImage>& backCardImage)
 {
+    if (!_drawingWidget)
+        return;
+
     const float slotWidth = 4;
     const auto backgrounds = _dataPreloader.GetPreloadedImages(Assets::Backgrounds::kGroup);
     if (!backgrounds.empty())
@@ -46,7 +74,8 @@ void EnemyView::ShowEnemy(
             : slot.x - 0.6;
         float posY = slot.y - 0.75;
 
-        _drawingWidget->CreateImageEntity(backgrounds[Assets::Backgrounds::kEnemyBackground], posX, posY, 5, 2);
+        if (auto bg = _drawingWidget->CreateImageEntity(backgrounds[Assets::Backgrounds::kEnemyBackground], posX, posY, 5, 2))
+            _entities.push_back(std::move(bg));
     }
 
     float cardWidth = 0.5f;
@@ -68,17 +97,21 @@ void EnemyView::ShowEnemy(
         float x = slot.x + col * step;
         float y = slot.y + row * rowSpacing;
 
-        _drawingWidget->CreateImageEntity(
+        if (auto card = _drawingWidget->CreateImageEntity(
             backCardImage,
             x,
             y,
             cardWidth,
-            cardHeight);
+            cardHeight))
+        {
+            _entities.push_back(std::move(card));
+        }
     }
 
     float textPosX = slot.reverseDirection
         ? slot.x - slotWidth + 0.3
         : slot.x;
 
-    _drawingWidget->CreateTextEntity(enemy.name, textPosX, slot.y - 0.3, 0.25, Qt::blue);
+    if (auto nameText = _drawingWidget->CreateTextEntity(enemy.name, textPosX, slot.y - 0.3, 0.25, Qt::blue))
+        _entities.push_back(std::move(nameText));
 }

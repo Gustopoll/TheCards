@@ -18,6 +18,7 @@ public:
         int numberOfPlayers,
         DrawingWidget* drawingWidget,
         DataPreloader& dataPreloader);
+    ~Game();
 
     void StartNewRound();
 

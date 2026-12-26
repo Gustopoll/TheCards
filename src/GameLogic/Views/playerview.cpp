@@ -9,37 +9,63 @@ PlayerView::PlayerView(
     DataPreloader& dataPreloader)
     : _drawingWidget(drawingWidget)
     , _dataPreloader(dataPreloader)
+    , _cardImages(_dataPreloader.GetPreloadedImages(Assets::Cards::kGroup))
 {
 }
 
-void PlayerView::ShowCards()
+PlayerView::~PlayerView()
 {
-    const auto cardImages = _dataPreloader.GetPreloadedImages(Assets::Cards::kGroup);
-    if (cardImages.empty())
+    ClearCards();
+}
+
+void PlayerView::Show(std::span<const Card> cards)
+{
+    ClearCards();
+
+    if (!_drawingWidget || _cardImages.empty() || cards.empty())
         return;
 
-    if (!_drawingWidget)
+    std::vector<std::shared_ptr<QImage>> images;
+    images.reserve(cards.size());
+    for (const auto& card : cards)
+    {
+        const int index = card.GetImageIndex();
+        if (index >= 0 && index < static_cast<int>(_cardImages.size()))
+            images.push_back(_cardImages[index]);
+    }
+
+    if (images.empty())
         return;
 
     const auto blockCount = _drawingWidget->GetBlockCount();
 
-    uint32_t countCards = 16;
-    float cardWidth = 2.0f;
-    float cardHeight = 3.0f;
-    float spacing = -1.2f;
-    float centerX = blockCount.first / 2.0f;
+    const uint32_t countCards = static_cast<uint32_t>(images.size());
+    const float cardWidth = 2.0f;
+    const float cardHeight = 3.0f;
+    const float spacing = -1.2f;
+    const float centerX = blockCount.first / 2.0f;
 
-    float step = cardWidth + spacing;
-    float totalWidth = countCards * step - spacing;
+    const float step = cardWidth + spacing;
+    const float totalWidth = countCards * step - spacing;
 
-    float startX = centerX + totalWidth / 2.0f - cardWidth;
-    float startY = blockCount.second - 4;
+    const float startX = centerX + totalWidth / 2.0f - cardWidth;
+    const float startY = blockCount.second - 4;
 
-    auto cards = std::vector<std::shared_ptr<QImage>>(cardImages.begin(), cardImages.begin() + 16);
-    ShowCards(cards, startX, startY, cardWidth, cardHeight, step);
+    ShowCards(images, startX, startY, cardWidth, cardHeight, step);
+}
 
-    cards = std::vector<std::shared_ptr<QImage>>(cardImages.begin() + 16, cardImages.begin() + 32);
-    ShowCards(cards, startX, startY + 1, cardWidth, cardHeight, step);
+void PlayerView::ClearCards()
+{
+    if (!_drawingWidget)
+    {
+        _cardEntities.clear();
+        return;
+    }
+
+    for (const auto& entity : _cardEntities)
+        _drawingWidget->RemoveEntity(entity);
+
+    _cardEntities.clear();
 }
 
 void PlayerView::ShowCards(
@@ -58,6 +84,9 @@ void PlayerView::ShowCards(
         float x = startPosX - i * step;
         const auto card = _drawingWidget->CreateImageEntity(cards[i], x, startPosY, cardWidth, cardHeight);
         if (card)
+        {
             card->SetMovable(true);
+            _cardEntities.push_back(card);
+        }
     }
 }

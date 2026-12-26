@@ -81,6 +81,14 @@ int Round::GetTopDiscardCardIndex()
     return topCard ? topCard->GetImageIndex() : -1;
 }
 
+std::span<const Card> Round::GetPlayerCards(std::size_t playerIndex) const
+{
+    if (playerIndex >= _players.size())
+        return {};
+
+    return _players[playerIndex].GetCards();
+}
+
 void Round::HandleInput(PlayerInput input)
 {
     if (_currentTurn)

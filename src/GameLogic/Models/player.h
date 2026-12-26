@@ -15,7 +15,9 @@ public:
 
     void AddCards(const std::vector<Card>& cards);
 
-    bool HasNoCards() const { return _cards.empty(); };
+    bool HasNoCards() const { return _cards.empty(); }
+    const std::string& GetDisplayName() const { return _displayName; }
+    const std::vector<Card>& GetCards() const { return _cards; }
 private:
 
     std::string _displayName;

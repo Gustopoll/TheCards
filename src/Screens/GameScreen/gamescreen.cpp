@@ -21,6 +21,7 @@ GameScreen::GameScreen(
 
 GameScreen::~GameScreen()
 {
+    _game.reset();
     delete ui;
 }
 

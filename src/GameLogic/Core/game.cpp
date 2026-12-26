@@ -20,10 +20,13 @@ Game::Game(
 
     SubscribeToEvents();
 
-    _enemyView->Show({ {"Player1", 16}, {"Player2", 20}, {"Player3", 22}, {"Player4", 16}});
-    _playerView->ShowCards();
-
     StartNewRound();
+}
+
+Game::~Game()
+{
+    if (_drawingWidget)
+        _drawingWidget->ClearEntities();
 }
 
 void Game::StartNewRound()
@@ -36,6 +39,18 @@ void Game::StartNewRound()
 
     _currentRound.emplace(a);
     _buttonView->Show(*_currentRound);
+    _playerView->Show(_currentRound->GetPlayerCards(0));
+
+    const auto players = _currentRound->GetPlayers();
+    std::vector<EnemyView::Enemy> enemies;
+    for (std::size_t i = 1; i < players.size(); ++i)
+    {
+        enemies.push_back({
+            QString::fromStdString(players[i].GetDisplayName()),
+            static_cast<uint32_t>(players[i].GetCards().size())
+        });
+    }
+    _enemyView->Show(enemies);
 }
 
 void Game::SubscribeToEvents()

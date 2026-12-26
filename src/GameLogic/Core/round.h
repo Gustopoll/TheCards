@@ -19,6 +19,8 @@ public:
 
     int GetTopDrawCardIndex();
     int GetTopDiscardCardIndex();
+    std::span<const Card> GetPlayerCards(std::size_t playerIndex) const;
+    std::span<const Player> GetPlayers() const { return _players; }
 
     void HandleInput(PlayerInput input);
 

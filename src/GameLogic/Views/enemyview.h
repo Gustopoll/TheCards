@@ -10,6 +10,7 @@
 
 class DrawingWidget;
 class DataPreloader;
+class IDrawingEntity;
 
 class EnemyView
 {
@@ -30,10 +31,13 @@ public:
     EnemyView(
         DrawingWidget* drawingWidget,
         DataPreloader& dataPreloader);
+    ~EnemyView();
 
     void Show(const std::vector<Enemy>& enemies);
 
 private:
+    void Clear();
+
     void ShowEnemy(
         const Slot& slot,
         const Enemy& enemy,
@@ -49,6 +53,7 @@ private:
 
     DrawingWidget* _drawingWidget;
     DataPreloader& _dataPreloader;
+    std::vector<std::shared_ptr<IDrawingEntity>> _entities;
 };
 
 #endif // ENEMYVIEW_H
