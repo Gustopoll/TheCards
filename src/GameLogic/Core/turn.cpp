@@ -1,24 +1,28 @@
 #include "turn.h"
 
+#include <QDebug>
+
 Turn::Turn()
 {
 }
 
-void Turn::HandleInput(PlayerInput input)
+void Turn::HandleInput(const PlayerInput& input)
 {
-    switch (input)
+    if (std::get_if<InputEndTurn>(&input))
     {
-    case PlayerInput::EndTurn:
         _actionPlayedEvent.Fire(ActionPass{});
-        break;
-    case PlayerInput::DrawPileClick:
+    }
+    else if (std::get_if<InputDrawPileClick>(&input))
+    {
         _actionPlayedEvent.Fire(ActionDraw{1});
-        break;
-    case PlayerInput::DiscardPileClick:
+    }
+    else if (std::get_if<InputDiscardPileClick>(&input))
+    {
         // TODO: handle discard pile click according to turn rules
-        break;
-    case PlayerInput::HandCardClick:
-        // TODO: handle hand card click according to turn rules
-        break;
+    }
+    else if (const auto* handCard = std::get_if<InputHandCardPlay>(&input))
+    {
+        qDebug() << "hand card played" << handCard->cardIndex;
+        _actionPlayedEvent.Fire(ActionPlay{handCard->cardIndex});
     }
 }

@@ -26,7 +26,7 @@ public:
     Turn();
     ~Turn() = default;
 
-    void HandleInput(PlayerInput input);
+    void HandleInput(const PlayerInput& input);
 
     ActionPlayedEvent::Subscriber& GetActionPlayedEvent()
     {

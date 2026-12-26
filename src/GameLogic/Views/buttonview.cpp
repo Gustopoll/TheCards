@@ -6,6 +6,7 @@
 #include "src/Utils/assets.h"
 
 #include <QDebug>
+#include <QRectF>
 
 ButtonView::ButtonView(
     DrawingWidget* drawingWidget,
@@ -69,6 +70,24 @@ void ButtonView::Show(Round& round)
         drawButton->SetClickable(true);
         _drawCardId = drawButton->GetId();
     }
+}
+
+bool ButtonView::IsInsideDiscardPile(const QPointF& pos) const
+{
+    if (!_drawingWidget)
+        return false;
+
+    const auto discardEntity = _drawingWidget->GetEntity(_discardedCardId);
+    if (!discardEntity)
+        return false;
+
+    const QRectF discardRect(
+        discardEntity->GetPosX(),
+        discardEntity->GetPosY(),
+        discardEntity->GetSizeX(),
+        discardEntity->GetSizeY());
+
+    return discardRect.contains(pos);
 }
 
 void ButtonView::OnEntityPressed(std::shared_ptr<IDrawingEntity> entity)

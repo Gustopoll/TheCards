@@ -1,12 +1,20 @@
 #ifndef PLAYERINPUT_H
 #define PLAYERINPUT_H
 
-enum class PlayerInput
+#include <variant>
+
+struct InputEndTurn {};
+struct InputDrawPileClick {};
+struct InputDiscardPileClick {};
+struct InputHandCardPlay
 {
-    EndTurn,
-    DrawPileClick,
-    DiscardPileClick,
-    HandCardClick
+    int cardIndex = 0;
 };
+
+using PlayerInput = std::variant<
+    InputEndTurn,
+    InputDrawPileClick,
+    InputDiscardPileClick,
+    InputHandCardPlay>;
 
 #endif // PLAYERINPUT_H

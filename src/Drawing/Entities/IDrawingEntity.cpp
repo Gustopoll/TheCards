@@ -66,6 +66,11 @@ void IDrawingEntity::SetSizeY(const float sizeY)
     NotifyChanged(false);
 }
 
+QPointF IDrawingEntity::GetCenterPosition() const
+{
+    return QPointF(_posX + _sizeX * 0.5f, _posY + _sizeY * 0.5f);
+}
+
 void IDrawingEntity::SetSize(const float sizeX, const float sizeY)
 {
     if (_sizeX == sizeX && _sizeY == sizeY)

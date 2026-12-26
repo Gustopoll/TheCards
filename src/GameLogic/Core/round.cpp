@@ -81,7 +81,15 @@ int Round::GetTopDiscardCardIndex()
     return topCard ? topCard->GetImageIndex() : -1;
 }
 
-void Round::HandleInput(PlayerInput input)
+std::span<const Card> Round::GetPlayerCards(std::size_t playerIndex) const
+{
+    if (playerIndex >= _players.size())
+        return {};
+
+    return _players[playerIndex].GetCards();
+}
+
+void Round::HandleInput(const PlayerInput& input)
 {
     if (_currentTurn)
         _currentTurn->HandleInput(input);
@@ -112,7 +120,15 @@ void Round::ActionPlayed(const Turn::Action& action)
     if (auto* actionPlay = std::get_if<Turn::ActionPlay>(&action))
     {
         qDebug() << std::format("Player '{}' ended turn with play card at index '{}'", _currentPlayerIndex + 1, actionPlay->cardIndex);
-        currentPlayer.DiscardCard(actionPlay->cardIndex);
+
+        const auto cardIndex = actionPlay->cardIndex;
+
+        const auto card = currentPlayer.GetCard(cardIndex);
+        if (card)
+        {
+            _discardDeck.AddCard(*card);
+            currentPlayer.DiscardCard(cardIndex);
+        }
     }
 
     if (auto* actionDraw = std::get_if<Turn::ActionDraw>(&action))

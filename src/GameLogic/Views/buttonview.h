@@ -4,6 +4,8 @@
 #include "src/Utils/eventhandler.h"
 #include "src/GameLogic/Core/round.h"
 
+#include <QPointF>
+
 #include <memory>
 
 class DrawingWidget;
@@ -22,6 +24,7 @@ public:
         DataPreloader& dataPreloader);
 
     void Show(Round& round);
+    bool IsInsideDiscardPile(const QPointF& pos) const;
 
     void OnEntityPressed(std::shared_ptr<IDrawingEntity> entity);
     void OnEntityReleased(std::shared_ptr<IDrawingEntity> entity);

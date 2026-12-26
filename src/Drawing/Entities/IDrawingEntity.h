@@ -5,6 +5,7 @@
 
 #include <QColor>
 #include <QPainter>
+#include <QPointF>
 #include <QRectF>
 
 #include <cstdint>
@@ -57,6 +58,9 @@ public:
     float GetSizeY() const { return _sizeY; }
     //! Sets the size Y (block coordinates).
     void SetSizeY(float size);
+
+    //! Gets the center position (block coordinates).
+    QPointF GetCenterPosition() const;
 
     //! Sets the size (block coordinates).
     void SetSize(float sizeX, float sizeY);

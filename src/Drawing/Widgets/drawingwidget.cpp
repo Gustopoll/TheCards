@@ -314,13 +314,13 @@ void DrawingWidget::mouseReleaseEvent(QMouseEvent* event)
     if (item == _clickedEntities.end())
         return;
 
-    const auto& clickedData = item->second;
-    if (clickedData.entity && clickedData.entity->IsClickable())
-    {
-        _entityReleasedEvent.Fire(clickedData.entity);
-    }
-
+    const auto entity = item->second.entity;
     _clickedEntities.erase(item);
+
+    if (entity && (entity->IsClickable() || entity->IsMovable()))
+    {
+        _entityReleasedEvent.Fire(entity);
+    }
 }
 
 void DrawingWidget::mouseMoveEvent(QMouseEvent* event)
