@@ -14,9 +14,10 @@ Game::Game(
     , _drawingWidget(drawingWidget)
     , _dataPreloader(dataPreloader)
 {
-    _buttonView.emplace(_drawingWidget, _dataPreloader);
+    _tableView.emplace(_drawingWidget, _dataPreloader);
     _enemyView.emplace(_drawingWidget, _dataPreloader);
     _playerView.emplace(_drawingWidget, _dataPreloader);
+    _hudView.emplace(_drawingWidget);
 
     SubscribeToEvents();
 
@@ -50,41 +51,35 @@ void Game::RefreshViews()
     std::vector<EnemyView::Enemy> enemies;
     for (std::size_t i = 1; i < players.size(); ++i)
     {
+        const auto displayName = players[i].GetDisplayName();
+
         enemies.push_back({
-            QString::fromStdString(players[i].GetDisplayName()),
-            static_cast<uint32_t>(players[i].GetCards().size())
+            QString::fromStdString(displayName),
+            static_cast<uint32_t>(players[i].GetCards().size()),
+            displayName == _currentRound->GetCurrentPlayerName(),
+            !players[i].IsFinished()
         });
     }
     _enemyView->Show(enemies);
-    _buttonView->Show(*_currentRound);
-    _playerView->Show(_currentRound->GetPlayerCards(0));
+    _tableView->Show(*_currentRound);
+    _playerView->Show(players[0]);
+    _hudView->Show(_currentRound->GetCurrentPlayerName());
 }
 
 void Game::SubscribeToEvents()
 {
-    _buttonView->GetEndTurnClickedEvent().Subscribe(
+    _tableView->GetEndTurnClickedEvent().Subscribe(
         [this]()
         {
-            if (_currentRound)
-                _currentRound->HandleInput(InputEndTurn{});
+            if (_currentRound && _currentRound->HandleInput(InputEndTurn{}))
+                RefreshViews();
         });
 
-    _buttonView->GetDrawCardEvent().Subscribe(
+    _tableView->GetDrawCardEvent().Subscribe(
         [this]()
         {
-            if (_currentRound)
-                _currentRound->HandleInput(InputDrawPileClick{});
-
-            RefreshViews();
-        });
-
-    _buttonView->GetDiscardedCardEvent().Subscribe(
-        [this]()
-        {
-            if (_currentRound)
-                _currentRound->HandleInput(InputDiscardPileClick{});
-
-            RefreshViews();
+            if (_currentRound && _currentRound->HandleInput(InputDrawPileClick{}))
+                RefreshViews();
         });
 
     _playerView->GetCardReleasedEvent().Subscribe(
@@ -93,16 +88,18 @@ void Game::SubscribeToEvents()
             if (!_currentRound)
                 return;
 
-            if (_buttonView->IsInsideDiscardPile(centerPos))
+            if (_tableView->IsInsideDiscardPile(centerPos))
             {
                 qDebug() << "card is inside dicard pile";
-                _currentRound->HandleInput(InputHandCardPlay{cardIndex});
+                if (_currentRound->HandleInput(InputHandCardPlay{cardIndex}))
+                    RefreshViews();
+                else
+                    _playerView->Show(_currentRound->GetPlayers()[0]);
             }
             else
             {
                 qDebug() << "card is not inside dicard pile, reset player view";
+                _playerView->Show(_currentRound->GetPlayers()[0]);
             }
-
-            RefreshViews();
         });
 }

@@ -72,10 +72,18 @@ void EnemyView::ShowEnemy(
         float posX = slot.reverseDirection
             ? slot.x - slotWidth
             : slot.x - 0.6;
-        float posY = slot.y - 0.75;
+        float posY = slot.y - 0.25;
 
         if (auto bg = _drawingWidget->CreateImageEntity(backgrounds[Assets::Backgrounds::kEnemyBackground], posX, posY, 5, 2))
+        {
+            if (enemy.highlight)
+                bg->HighlightBorders(Qt::yellow);
+
+            if (enemy.finished)
+                bg->SetOpacity(0.4f);
+
             _entities.push_back(std::move(bg));
+        }
     }
 
     float cardWidth = 0.5f;
@@ -112,6 +120,6 @@ void EnemyView::ShowEnemy(
         ? slot.x - slotWidth + 0.3
         : slot.x;
 
-    if (auto nameText = _drawingWidget->CreateTextEntity(enemy.name, textPosX, slot.y - 0.3, 0.25, Qt::blue))
+    if (auto nameText = _drawingWidget->CreateTextEntity(enemy.name, textPosX, slot.y - 0.3, 0.25, enemy.finished ? Qt::gray : Qt::blue))
         _entities.push_back(std::move(nameText));
 }

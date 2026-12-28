@@ -36,7 +36,7 @@ void Deck::AddCard(const Card& card)
     _cards.push_back(card);
 }
 
-Card* Deck::Top()
+const Card* Deck::Top() const
 {
     if (_cards.empty())
         return nullptr;

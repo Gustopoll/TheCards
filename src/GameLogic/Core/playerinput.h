@@ -5,7 +5,6 @@
 
 struct InputEndTurn {};
 struct InputDrawPileClick {};
-struct InputDiscardPileClick {};
 struct InputHandCardPlay
 {
     int cardIndex = 0;
@@ -14,7 +13,6 @@ struct InputHandCardPlay
 using PlayerInput = std::variant<
     InputEndTurn,
     InputDrawPileClick,
-    InputDiscardPileClick,
     InputHandCardPlay>;
 
 #endif // PLAYERINPUT_H

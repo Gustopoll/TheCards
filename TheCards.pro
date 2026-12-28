@@ -25,9 +25,10 @@ SOURCES += \
     src/GameLogic/Models/card.cpp \
     src/GameLogic/Models/deck.cpp \
     src/GameLogic/Models/player.cpp \
-    src/GameLogic/Views/buttonview.cpp \
     src/GameLogic/Views/enemyview.cpp \
+    src/GameLogic/Views/hudview.cpp \
     src/GameLogic/Views/playerview.cpp \
+    src/GameLogic/Views/tableview.cpp \
     src/Screens/Notifications/notificationbanner.cpp \
     src/Screens/Notifications/notificationmanager.cpp \
     src/Screens/GameScreen/gamescreen.cpp \
@@ -59,9 +60,10 @@ HEADERS += \
     src/GameLogic/Models/card.h \
     src/GameLogic/Models/deck.h \
     src/GameLogic/Models/player.h \
-    src/GameLogic/Views/buttonview.h \
     src/GameLogic/Views/enemyview.h \
+    src/GameLogic/Views/hudview.h \
     src/GameLogic/Views/playerview.h \
+    src/GameLogic/Views/tableview.h \
     src/Screens/Notifications/notificationbanner.h \
     src/Screens/Notifications/notificationmanager.h \
     src/Screens/GameScreen/gamescreen.h \

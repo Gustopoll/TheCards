@@ -21,16 +21,15 @@ public:
     int GetTopDiscardCardIndex();
     std::span<const Card> GetPlayerCards(std::size_t playerIndex) const;
     std::span<const Player> GetPlayers() const { return _players; }
+    std::string_view GetCurrentPlayerName() const;
 
-    void HandleInput(const PlayerInput& input);
+    bool HandleInput(const PlayerInput& input);
 
 private:
 
     void StartTurn();
 
     void ActionPlayed(const Turn::Action& action);
-
-    bool CheckVictory(const Player& player);
 
     Deck _drawDeck;
     Deck _discardDeck;

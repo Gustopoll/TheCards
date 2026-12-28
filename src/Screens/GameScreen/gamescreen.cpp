@@ -1,4 +1,5 @@
 #include "gamescreen.h"
+#include "src/Utils/assets.h"
 #include "ui_gamescreen.h"
 
 #include <QDebug>
@@ -16,7 +17,7 @@ GameScreen::GameScreen(
     ui->setupUi(this);
 
     ui->drawingWidget->Initialize(16, 9);
-    ui->drawingWidget->ShowGrid(true);
+    ui->drawingWidget->ShowGrid(false);
 }
 
 GameScreen::~GameScreen()
@@ -27,6 +28,10 @@ GameScreen::~GameScreen()
 
 void GameScreen::OnScreenActive()
 {
+    auto background = _dataPreloader.GetPreloadedImages(Assets::Backgrounds::kGroup);
+
+    ui->drawingWidget->SetBackgroundImage(background[1]);
+
     _game.emplace(5, ui->drawingWidget, _dataPreloader);
 }
 

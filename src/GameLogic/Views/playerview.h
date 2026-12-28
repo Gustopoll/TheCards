@@ -2,13 +2,13 @@
 #define PLAYERVIEW_H
 
 #include "src/GameLogic/Models/card.h"
+#include "src/GameLogic/Models/player.h"
 #include "src/Utils/eventhandler.h"
 
 #include <QImage>
 #include <QPointF>
 
 #include <memory>
-#include <span>
 #include <vector>
 
 class DrawingWidget;
@@ -25,7 +25,7 @@ public:
         DataPreloader& dataPreloader);
     ~PlayerView();
 
-    void Show(std::span<const Card> cards);
+    void Show(const Player& player);
 
     CardReleasedEvent::Subscriber& GetCardReleasedEvent()
     {

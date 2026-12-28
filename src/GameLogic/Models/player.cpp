@@ -7,7 +7,7 @@ Player::Player(std::string displayName,  const std::vector<Card>& cards)
 
 }
 
-std::optional<Card> Player::GetCard(const int index)
+std::optional<Card> Player::GetCard(const int index) const
 {
     if (index >= static_cast<int>(_cards.size()) || index < 0)
         return std::nullopt;

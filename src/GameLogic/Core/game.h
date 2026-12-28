@@ -2,9 +2,10 @@
 #define GAME_H
 
 #include "src/GameLogic/Core/round.h"
-#include "src/GameLogic/Views/buttonview.h"
 #include "src/GameLogic/Views/enemyview.h"
+#include "src/GameLogic/Views/hudview.h"
 #include "src/GameLogic/Views/playerview.h"
+#include "src/GameLogic/Views/tableview.h"
 
 #include <optional>
 
@@ -31,9 +32,10 @@ private:
     int _numberOfPlayers;
     std::optional<Round> _currentRound;
 
-    std::optional<ButtonView> _buttonView;
+    std::optional<TableView> _tableView;
     std::optional<EnemyView> _enemyView;
     std::optional<PlayerView> _playerView;
+    std::optional<HudView> _hudView;
 
     DrawingWidget* _drawingWidget;
     DataPreloader& _dataPreloader;

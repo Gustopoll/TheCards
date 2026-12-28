@@ -28,6 +28,7 @@ namespace Backgrounds
     constexpr std::array kPaths =
     {
         "Data/Backgrounds/enemy_background.jpg",
+        "Data/Backgrounds/background_basic.png",
     };
 
     constexpr std::size_t kEnemyBackground = 0;

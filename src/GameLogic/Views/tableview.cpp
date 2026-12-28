@@ -1,4 +1,4 @@
-#include "buttonview.h"
+#include "tableview.h"
 
 #include "src/Drawing/Widgets/drawingwidget.h"
 #include "src/Drawing/Entities/IDrawingEntity.h"
@@ -8,27 +8,54 @@
 #include <QDebug>
 #include <QRectF>
 
-ButtonView::ButtonView(
+TableView::TableView(
     DrawingWidget* drawingWidget,
     DataPreloader& dataPreloader)
     : _drawingWidget(drawingWidget)
     , _dataPreloader(dataPreloader)
 {
-    _drawingWidget->GetEntityPressedEvent().Subscribe(
-        [this](std::shared_ptr<IDrawingEntity> entity)
-        {
-            OnEntityPressed(entity);
-        });
+    if (_drawingWidget)
+    {
+        _drawingWidget->GetEntityPressedEvent().Subscribe(
+            [this](std::shared_ptr<IDrawingEntity> entity)
+            {
+                OnEntityPressed(entity);
+            });
 
-    _drawingWidget->GetEntityReleasedEvent().Subscribe(
-        [this](std::shared_ptr<IDrawingEntity> entity)
-        {
-            OnEntityReleased(entity);
-        });
+        _drawingWidget->GetEntityReleasedEvent().Subscribe(
+            [this](std::shared_ptr<IDrawingEntity> entity)
+            {
+                OnEntityReleased(entity);
+            });
+    }
 }
 
-void ButtonView::Show(Round& round)
+TableView::~TableView()
 {
+    Clear();
+}
+
+void TableView::Clear()
+{
+    if (_drawingWidget)
+    {
+        for (const auto& entity : _entities)
+            _drawingWidget->RemoveEntity(entity);
+    }
+
+    _entities.clear();
+    _endTurnButtonId = 0;
+    _drawCardId = 0;
+    _discardedCardId = 0;
+}
+
+void TableView::Show(Round& round)
+{
+    Clear();
+
+    if (!_drawingWidget)
+        return;
+
     const auto buttonsImages = _dataPreloader.GetPreloadedImages(Assets::Buttons::kGroup);
     if (buttonsImages.empty())
         return;
@@ -42,6 +69,7 @@ void ButtonView::Show(Round& round)
     {
         endTurnButton->SetClickable(true);
         _endTurnButtonId = endTurnButton->GetId();
+        _entities.push_back(std::move(endTurnButton));
     }
 
     const auto cardImages = _dataPreloader.GetPreloadedImages(Assets::Cards::kGroup);
@@ -58,6 +86,7 @@ void ButtonView::Show(Round& round)
     {
         discardButton->SetClickable(true);
         _discardedCardId = discardButton->GetId();
+        _entities.push_back(std::move(discardButton));
     }
 
     auto drawImages = round.GetTopDrawCardIndex() == -1
@@ -69,12 +98,13 @@ void ButtonView::Show(Round& round)
     {
         drawButton->SetClickable(true);
         _drawCardId = drawButton->GetId();
+        _entities.push_back(std::move(drawButton));
     }
 }
 
-bool ButtonView::IsInsideDiscardPile(const QPointF& pos) const
+bool TableView::IsInsideDiscardPile(const QPointF& pos) const
 {
-    if (!_drawingWidget)
+    if (!_drawingWidget || _discardedCardId == 0)
         return false;
 
     const auto discardEntity = _drawingWidget->GetEntity(_discardedCardId);
@@ -90,13 +120,13 @@ bool ButtonView::IsInsideDiscardPile(const QPointF& pos) const
     return discardRect.contains(pos);
 }
 
-void ButtonView::OnEntityPressed(std::shared_ptr<IDrawingEntity> entity)
+void TableView::OnEntityPressed(std::shared_ptr<IDrawingEntity> entity)
 {
     qDebug() << entity->GetId() << " is pressed";
     entity->HighlightBorders(Qt::yellow);
 }
 
-void ButtonView::OnEntityReleased(std::shared_ptr<IDrawingEntity> entity)
+void TableView::OnEntityReleased(std::shared_ptr<IDrawingEntity> entity)
 {
     qDebug() << entity->GetId() << " is released";
     entity->ResetHighlightedBorders();

@@ -15,7 +15,7 @@ public:
 
     void AddCard(const Card& card);
 
-    Card* Top();
+    const Card* Top() const;
 
     std::vector<Card> DrawCards(int count);
 

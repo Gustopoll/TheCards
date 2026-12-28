@@ -38,9 +38,21 @@ std::array<std::string_view, Assets::Cards::kPaths.size()> CreateStandardCardNam
     return result;
 }
 
-void NextPlayerIndex(int& index, int max)
+void NextPlayerIndex(int& index, const std::vector<Player>& players)
 {
-    index = (index + 1) % max;
+    const int playersCount = static_cast<int>(players.size());
+    int oldIndex = index;
+
+    do
+    {
+        index = (index + 1) % playersCount;
+
+        if (!players[index].IsFinished())
+        {
+            // Next player index found
+            return;
+        }
+    } while (index != oldIndex);
 }
 
 } // namespace
@@ -89,16 +101,23 @@ std::span<const Card> Round::GetPlayerCards(std::size_t playerIndex) const
     return _players[playerIndex].GetCards();
 }
 
-void Round::HandleInput(const PlayerInput& input)
+std::string_view Round::GetCurrentPlayerName() const
 {
-    if (_currentTurn)
-        _currentTurn->HandleInput(input);
+    if (_currentPlayerIndex < 0 || _currentPlayerIndex >= static_cast<int>(_players.size()))
+        return {};
+
+    return _players[_currentPlayerIndex].GetDisplayName();
+}
+
+bool Round::HandleInput(const PlayerInput& input)
+{
+    return _currentTurn ? _currentTurn->HandleInput(input) : false;
 }
 
 void Round::StartTurn()
 {
     ++_turnCount;
-    _currentTurn.emplace();
+    _currentTurn.emplace(_players[_currentPlayerIndex], _discardDeck);
 
     _currentTurn->GetActionPlayedEvent().Subscribe(
         [this](const Turn::Action& action)
@@ -109,17 +128,19 @@ void Round::StartTurn()
 
 void Round::ActionPlayed(const Turn::Action& action)
 {
-    _currentTurn.reset();
     auto& currentPlayer = _players[_currentPlayerIndex];
 
     if (auto* actionPass = std::get_if<Turn::ActionPass>(&action))
     {
-        qDebug() << std::format("Player '{}' ended turn with pass", _currentPlayerIndex + 1);
+        qDebug() << std::format("Player '{}' ended turn", _currentPlayerIndex + 1);
+
+        NextPlayerIndex(_currentPlayerIndex, _players);
+        StartTurn();
     }
 
     if (auto* actionPlay = std::get_if<Turn::ActionPlay>(&action))
     {
-        qDebug() << std::format("Player '{}' ended turn with play card at index '{}'", _currentPlayerIndex + 1, actionPlay->cardIndex);
+        qDebug() << std::format("Player '{}' played card at index '{}'", _currentPlayerIndex + 1, actionPlay->cardIndex);
 
         const auto cardIndex = actionPlay->cardIndex;
 
@@ -135,18 +156,15 @@ void Round::ActionPlayed(const Turn::Action& action)
     {
         qDebug() << std::format("Player '{}' ended turn with draw '{} cards", _currentPlayerIndex + 1, actionDraw->count);
         currentPlayer.AddCards(_drawDeck.DrawCards(actionDraw->count));
+
+        NextPlayerIndex(_currentPlayerIndex, _players);
+        StartTurn();
     }
 
-    if (CheckVictory(currentPlayer))
+    if (currentPlayer.HasNoCards())
     {
-        return;
+        currentPlayer.SetFinished(true);
+        qDebug() << std::format("Player '{}' has won round", _currentPlayerIndex + 1);
     }
-
-    NextPlayerIndex(_currentPlayerIndex, _players.size());
-    StartTurn();
 }
 
-bool Round::CheckVictory(const Player& player)
-{
-    return player.HasNoCards();
-}

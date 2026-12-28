@@ -4,6 +4,7 @@
 #include "src/Drawing/Entities/IDrawingEntity.h"
 #include "src/Utils/datapreloader.h"
 #include "src/Utils/assets.h"
+#include <_mingw_mac.h>
 
 PlayerView::PlayerView(
     DrawingWidget* drawingWidget,
@@ -27,11 +28,15 @@ PlayerView::~PlayerView()
     ClearCards();
 }
 
-void PlayerView::Show(std::span<const Card> cards)
+void PlayerView::Show(const Player& player)
 {
     ClearCards();
 
-    if (!_drawingWidget || _cardImages.empty() || cards.empty())
+    if (!_drawingWidget || _cardImages.empty())
+        return;
+
+    const auto& cards = player.GetCards();
+    if (cards.empty())
         return;
 
     std::vector<std::shared_ptr<QImage>> images;

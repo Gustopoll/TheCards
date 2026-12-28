@@ -19,6 +19,8 @@ public:
     {
         QString name;
         uint32_t countCards;
+        bool highlight;
+        bool finished;
     };
 
     struct Slot

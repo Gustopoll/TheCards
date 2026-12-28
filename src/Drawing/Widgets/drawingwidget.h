@@ -92,6 +92,8 @@ public:
     //! Shows grid inside drawing area.
     void ShowGrid(bool enable);
 
+    void SetBackgroundImage(std::shared_ptr<QImage> image) { _background = image; }
+
     //! Gets the X and Y position of initialized max block size.
     std::pair<uint32_t, uint32_t> GetBlockCount() const { return std::make_pair(_maxSizeX, _maxSizeY); }
 
@@ -155,6 +157,8 @@ private:
     //! Because we want to have drawing area in the middle of the screen.
     float _currentOffsetX = 0;
     float _currentOffsetY = 0;
+
+    std::shared_ptr<QImage> _background = nullptr;
 
     //! Holds data for clicked entities.
     std::map<Qt::MouseButton, ClickedData> _clickedEntities;

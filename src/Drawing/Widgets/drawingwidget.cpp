@@ -216,6 +216,9 @@ void DrawingWidget::paintEvent(QPaintEvent* event)
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
 
+    if (_background)
+        painter.drawImage(rect(), *_background);
+
     if (_showGrid)
     {
         painter.setPen(defaultPen);

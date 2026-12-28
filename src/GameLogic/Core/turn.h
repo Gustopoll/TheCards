@@ -6,6 +6,10 @@
 
 #include <variant>
 
+class Card;
+class Deck;
+class Player;
+
 class Turn
 {
 public:
@@ -23,10 +27,10 @@ public:
 
     using ActionPlayedEvent = EventHandler<Action>;
 
-    Turn();
+    Turn(const Player& currentPlayer, const Deck& discardDeck);
     ~Turn() = default;
 
-    void HandleInput(const PlayerInput& input);
+    bool HandleInput(const PlayerInput& input);
 
     ActionPlayedEvent::Subscriber& GetActionPlayedEvent()
     {
@@ -34,6 +38,11 @@ public:
     }
 
 private:
+    bool CanPlayCard(const Card& card) const;
+
+    const Player& _currentPlayer;
+    const Deck& _discardDeck;
+    bool _isCardPlayed = false;
 
     ActionPlayedEvent _actionPlayedEvent;
 };
