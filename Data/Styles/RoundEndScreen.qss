@@ -1,5 +1,6 @@
 QWidget#RoundEndScreen {
     background-color: rgba(20, 20, 20, 80);
+    font-family: "Georgia", "Palatino Linotype", serif;
 }
 
 QFrame#panel {

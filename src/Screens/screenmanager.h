@@ -11,7 +11,7 @@
 
 enum class ScreenState
 {
-    Main,
+    MainMenu,
     Game,
     Settings
 };

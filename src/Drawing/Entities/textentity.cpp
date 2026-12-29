@@ -14,6 +14,14 @@ namespace
 constexpr float kReferencePixelSize = 100.0f;
 constexpr int kTextAlignment = Qt::AlignLeft | Qt::AlignVCenter;
 
+QFont CreateGameFont(const int pixelSize)
+{
+    QFont font(QStringLiteral("Georgia"));
+    font.setStyleHint(QFont::Serif);
+    font.setPixelSize(pixelSize);
+    return font;
+}
+
 }
 
 TextEntity::TextEntity(
@@ -35,10 +43,8 @@ void TextEntity::Draw(QPainter& painter, const QRectF& targetRect, const float b
     if (_text.isEmpty())
         return;
 
-    QFont font;
     const int pixelSize = std::max(1, static_cast<int>(std::lround(_fontSize * blockSize)));
-    font.setPixelSize(pixelSize);
-    painter.setFont(font);
+    painter.setFont(CreateGameFont(pixelSize));
     painter.setPen(QPen(_color));
 
     painter.drawText(targetRect, kTextAlignment, _text);
@@ -82,8 +88,7 @@ void TextEntity::UpdateBounds()
         return;
     }
 
-    QFont font;
-    font.setPixelSize(static_cast<int>(kReferencePixelSize));
+    const QFont font = CreateGameFont(static_cast<int>(kReferencePixelSize));
     const QFontMetricsF metrics(font);
     const QRectF bounds = metrics.boundingRect(QRectF(), kTextAlignment, _text);
 

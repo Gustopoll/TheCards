@@ -5,6 +5,7 @@
 #include "src/Screens/screenmanager.h"
 #include "src/Screens/Notifications/notificationmanager.h"
 #include "src/Screens/SettingsScreen/settingsscreen.h"
+#include "src/Screens/MainMenuScreen/mainmenuscreen.h"
 #include "src/Screens/GameScreen/gamescreen.h"
 #include "src/Screens/Loadings/loadingscreen.h"
 #include "src/Settings/settings.h"
@@ -23,6 +24,7 @@ MainScreen::MainScreen(QWidget *parent)
 
     _notificationManager.Initialize(this);
     _screenManager.Initialize(this, ui->stackedWidget);
+    _screenManager.CreateScreen(ScreenState::MainMenu, new MainMenuScreen(_screenManager, this));
     _screenManager.CreateScreen(ScreenState::Game, new GameScreen(_screenManager, _dataPreloader, this));
     _screenManager.CreateScreen(ScreenState::Settings, new SettingsScreen(_screenManager, _settingsManager, this));
 
@@ -65,20 +67,5 @@ void MainScreen::OnLoadingFinished()
     _loadingScreen = nullptr;
 
     _settingsManager.Load();
-    _screenManager.ShowScreen(ScreenState::Game);
-}
-
-void MainScreen::on_pushButton_clicked()
-{
-    _notificationManager.ShowWarning("Dominik je boss");
-    //_screenManager.ShowScreen(ScreenState::Game);
-}
-
-void MainScreen::on_pushButton_2_clicked()
-{
-    //hide();
-    //_screenManager.ShowScreen(ScreenState::Settings);
-    //setWindowFlags(Qt::FramelessWindowHint);
-    //show();
-    //setGeometry(g);
+    _screenManager.ShowScreen(ScreenState::MainMenu);
 }

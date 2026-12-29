@@ -125,7 +125,7 @@ void GameScreen::SetupPauseScreen()
             _pauseScreen->hide();
             SetBackgroundGrayedOut(false);
             _game.reset();
-            _screenManager.ShowScreen(ScreenState::Main);
+            _screenManager.ShowScreen(ScreenState::MainMenu);
         });
 }
 
@@ -153,7 +153,7 @@ void GameScreen::SetupRoundEndScreen()
             _roundEndScreen->hide();
             SetBackgroundGrayedOut(false);
             _game.reset();
-            _screenManager.ShowScreen(ScreenState::Main);
+            _screenManager.ShowScreen(ScreenState::MainMenu);
         });
 }
 

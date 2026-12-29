@@ -36,6 +36,7 @@ SOURCES += \
     src/Screens/GameScreen/roundendscreen.cpp \
     src/Screens/Loadings/loadingscreen.cpp \
     src/Screens/MainScreen/mainscreen.cpp \
+    src/Screens/MainMenuScreen/mainmenuscreen.cpp \
     src/Screens/SettingsScreen/settingsscreen.cpp \
     src/Screens/screenmanager.cpp \
     src/Screens/stylesheetcontroller.cpp \
@@ -73,6 +74,7 @@ HEADERS += \
     src/Screens/GameScreen/roundendscreen.h \
     src/Screens/Loadings/loadingscreen.h \
     src/Screens/MainScreen/mainscreen.h \
+    src/Screens/MainMenuScreen/mainmenuscreen.h \
     src/Screens/SettingsScreen/settingsscreen.h \
     src/Screens/screenmanager.h \
     src/Screens/screenwidget.h \
@@ -90,6 +92,7 @@ FORMS += \
     src/Screens/GameScreen/roundendscreen.ui \
     src/Screens/Loadings/loadingscreen.ui \
     src/Screens/MainScreen/mainscreen.ui \
+    src/Screens/MainMenuScreen/mainmenuscreen.ui \
     src/Screens/SettingsScreen/settingsscreen.ui
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
