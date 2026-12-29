@@ -5,7 +5,13 @@
 #include "src/GameLogic/Core/game.h"
 #include "src/Utils/datapreloader.h"
 
+#include "src/Screens/GameScreen/pausescreen.h"
+
+#include <QKeyEvent>
+#include <QResizeEvent>
 #include <QWidget>
+
+class PauseScreen;
 
 namespace Ui {
 class GameScreen;
@@ -25,14 +31,23 @@ public:
     void OnScreenActive() override;
     void OnScreenInactive() override;
 
+protected:
+    void keyPressEvent(QKeyEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
+
 private slots:
     void on_pushButton_clicked();
 
 private:
+    void SetupPauseScreen();
+    void TogglePauseScreen();
+    void SetBackgroundGrayedOut(bool grayedOut);
+
     Ui::GameScreen *ui;
 
     ScreenManager& _screenManager;
     std::optional<Game> _game;
+    PauseScreen* _pauseScreen = nullptr;
 
     DataPreloader& _dataPreloader;
     QWidget* _parent;

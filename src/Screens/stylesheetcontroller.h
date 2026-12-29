@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 constexpr char kStyleNotificationBannerPath[] = "Data/Styles/NotificationBanner.qss";
+constexpr char kStylePauseScreenPath[] = "Data/Styles/PauseScreen.qss";
 
 class StyleSheetController
 {

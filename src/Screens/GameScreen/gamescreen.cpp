@@ -1,6 +1,9 @@
 #include "gamescreen.h"
+#include "pausescreen.h"
 #include "src/Utils/assets.h"
 #include "ui_gamescreen.h"
+
+#include <QGraphicsColorizeEffect>
 
 #include <QDebug>
 
@@ -18,6 +21,9 @@ GameScreen::GameScreen(
 
     ui->drawingWidget->Initialize(16, 9);
     ui->drawingWidget->ShowGrid(false);
+
+    setFocusPolicy(Qt::StrongFocus);
+    SetupPauseScreen();
 }
 
 GameScreen::~GameScreen()
@@ -32,12 +38,103 @@ void GameScreen::OnScreenActive()
 
     ui->drawingWidget->SetBackgroundImage(background[1]);
 
-    _game.emplace(5, ui->drawingWidget, _dataPreloader);
+    if (!_game)
+    {
+        _game.emplace(5, ui->drawingWidget, _dataPreloader);
+    }
+
+    setFocus();
 }
 
 void GameScreen::OnScreenInactive()
 {
-    _game.reset();
+}
+
+void GameScreen::keyPressEvent(QKeyEvent* event)
+{
+    if (event->key() == Qt::Key_Escape)
+    {
+        TogglePauseScreen();
+        event->accept();
+        return;
+    }
+
+    ScreenWidget::keyPressEvent(event);
+}
+
+void GameScreen::resizeEvent(QResizeEvent* event)
+{
+    ScreenWidget::resizeEvent(event);
+
+    if (_pauseScreen)
+    {
+        _pauseScreen->setGeometry(rect());
+    }
+}
+
+void GameScreen::SetupPauseScreen()
+{
+    _pauseScreen = new PauseScreen(this);
+    _pauseScreen->setGeometry(rect());
+    _pauseScreen->hide();
+
+    _pauseScreen->GetContinueClickedEvent().Subscribe(
+        [this]()
+        {
+            _pauseScreen->hide();
+            SetBackgroundGrayedOut(false);
+            setFocus();
+        });
+
+    _pauseScreen->GetSettingsClickedEvent().Subscribe(
+        [this]()
+        {
+            _screenManager.ShowScreen(ScreenState::Settings);
+        });
+
+    _pauseScreen->GetEndGameClickedEvent().Subscribe(
+        [this]()
+        {
+            _pauseScreen->hide();
+            SetBackgroundGrayedOut(false);
+            _game.reset();
+            _screenManager.ShowScreen(ScreenState::Main);
+        });
+}
+
+void GameScreen::TogglePauseScreen()
+{
+    if (!_pauseScreen)
+        return;
+
+    if (_pauseScreen->isVisible())
+    {
+        _pauseScreen->hide();
+        SetBackgroundGrayedOut(false);
+        setFocus();
+    }
+    else
+    {
+        SetBackgroundGrayedOut(true);
+        _pauseScreen->setGeometry(rect());
+        _pauseScreen->show();
+        _pauseScreen->raise();
+    }
+}
+
+void GameScreen::SetBackgroundGrayedOut(bool grayedOut)
+{
+    if (grayedOut)
+    {
+        auto* colorize = new QGraphicsColorizeEffect(ui->drawingWidget);
+        colorize->setColor(QColor(90, 90, 90));
+        colorize->setStrength(0.85);
+        ui->drawingWidget->setGraphicsEffect(colorize);
+    }
+    else
+    {
+        ui->drawingWidget->setGraphicsEffect(nullptr);
+    }
 }
 
 void GameScreen::on_pushButton_clicked()
