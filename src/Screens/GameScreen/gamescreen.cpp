@@ -1,5 +1,6 @@
 #include "gamescreen.h"
 #include "pausescreen.h"
+#include "roundendscreen.h"
 #include "src/Utils/assets.h"
 #include "ui_gamescreen.h"
 
@@ -24,6 +25,7 @@ GameScreen::GameScreen(
 
     setFocusPolicy(Qt::StrongFocus);
     SetupPauseScreen();
+    SetupRoundEndScreen();
 }
 
 GameScreen::~GameScreen()
@@ -41,6 +43,20 @@ void GameScreen::OnScreenActive()
     if (!_game)
     {
         _game.emplace(5, ui->drawingWidget, _dataPreloader);
+        _game->GetRoundEndedEvent().Subscribe(
+            [this](const std::string& loserName)
+            {
+                if (_pauseScreen && _pauseScreen->isVisible())
+                {
+                    _pauseScreen->hide();
+                }
+
+                SetBackgroundGrayedOut(true);
+                _roundEndScreen->SetLoserName(QString::fromStdString(loserName));
+                _roundEndScreen->setGeometry(rect());
+                _roundEndScreen->show();
+                _roundEndScreen->raise();
+            });
     }
 
     setFocus();
@@ -54,6 +70,12 @@ void GameScreen::keyPressEvent(QKeyEvent* event)
 {
     if (event->key() == Qt::Key_Escape)
     {
+        if (_roundEndScreen && _roundEndScreen->isVisible())
+        {
+            event->accept();
+            return;
+        }
+
         TogglePauseScreen();
         event->accept();
         return;
@@ -69,6 +91,11 @@ void GameScreen::resizeEvent(QResizeEvent* event)
     if (_pauseScreen)
     {
         _pauseScreen->setGeometry(rect());
+    }
+
+    if (_roundEndScreen)
+    {
+        _roundEndScreen->setGeometry(rect());
     }
 }
 
@@ -96,6 +123,34 @@ void GameScreen::SetupPauseScreen()
         [this]()
         {
             _pauseScreen->hide();
+            SetBackgroundGrayedOut(false);
+            _game.reset();
+            _screenManager.ShowScreen(ScreenState::Main);
+        });
+}
+
+void GameScreen::SetupRoundEndScreen()
+{
+    _roundEndScreen = new RoundEndScreen(this);
+    _roundEndScreen->setGeometry(rect());
+    _roundEndScreen->hide();
+
+    _roundEndScreen->GetContinueClickedEvent().Subscribe(
+        [this]()
+        {
+            _roundEndScreen->hide();
+            SetBackgroundGrayedOut(false);
+            if (_game)
+            {
+                _game->StartNewRound();
+            }
+            setFocus();
+        });
+
+    _roundEndScreen->GetExitClickedEvent().Subscribe(
+        [this]()
+        {
+            _roundEndScreen->hide();
             SetBackgroundGrayedOut(false);
             _game.reset();
             _screenManager.ShowScreen(ScreenState::Main);

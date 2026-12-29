@@ -33,6 +33,7 @@ SOURCES += \
     src/Screens/Notifications/notificationmanager.cpp \
     src/Screens/GameScreen/gamescreen.cpp \
     src/Screens/GameScreen/pausescreen.cpp \
+    src/Screens/GameScreen/roundendscreen.cpp \
     src/Screens/Loadings/loadingscreen.cpp \
     src/Screens/MainScreen/mainscreen.cpp \
     src/Screens/SettingsScreen/settingsscreen.cpp \
@@ -69,6 +70,7 @@ HEADERS += \
     src/Screens/Notifications/notificationmanager.h \
     src/Screens/GameScreen/gamescreen.h \
     src/Screens/GameScreen/pausescreen.h \
+    src/Screens/GameScreen/roundendscreen.h \
     src/Screens/Loadings/loadingscreen.h \
     src/Screens/MainScreen/mainscreen.h \
     src/Screens/SettingsScreen/settingsscreen.h \
@@ -85,6 +87,7 @@ FORMS += \
     src/Screens/Notifications/notificationbanner.ui \
     src/Screens/GameScreen/gamescreen.ui \
     src/Screens/GameScreen/pausescreen.ui \
+    src/Screens/GameScreen/roundendscreen.ui \
     src/Screens/Loadings/loadingscreen.ui \
     src/Screens/MainScreen/mainscreen.ui \
     src/Screens/SettingsScreen/settingsscreen.ui

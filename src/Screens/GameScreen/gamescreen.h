@@ -12,6 +12,7 @@
 #include <QWidget>
 
 class PauseScreen;
+class RoundEndScreen;
 
 namespace Ui {
 class GameScreen;
@@ -40,6 +41,7 @@ private slots:
 
 private:
     void SetupPauseScreen();
+    void SetupRoundEndScreen();
     void TogglePauseScreen();
     void SetBackgroundGrayedOut(bool grayedOut);
 
@@ -48,6 +50,7 @@ private:
     ScreenManager& _screenManager;
     std::optional<Game> _game;
     PauseScreen* _pauseScreen = nullptr;
+    RoundEndScreen* _roundEndScreen = nullptr;
 
     DataPreloader& _dataPreloader;
     QWidget* _parent;

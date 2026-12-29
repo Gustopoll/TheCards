@@ -6,8 +6,10 @@
 #include "src/GameLogic/Views/hudview.h"
 #include "src/GameLogic/Views/playerview.h"
 #include "src/GameLogic/Views/tableview.h"
+#include "src/Utils/eventhandler.h"
 
 #include <optional>
+#include <string>
 
 class DrawingWidget;
 class DataPreloader;
@@ -15,6 +17,8 @@ class DataPreloader;
 class Game
 {
 public:
+    using RoundEndedEvent = EventHandler<std::string>;
+
     Game(
         int numberOfPlayers,
         DrawingWidget* drawingWidget,
@@ -22,6 +26,11 @@ public:
     ~Game();
 
     void StartNewRound();
+
+    RoundEndedEvent::Subscriber& GetRoundEndedEvent()
+    {
+        return _roundEndedEvent.GetSubscriber();
+    }
 
 private:
 
@@ -39,6 +48,8 @@ private:
 
     DrawingWidget* _drawingWidget;
     DataPreloader& _dataPreloader;
+
+    RoundEndedEvent _roundEndedEvent;
 };
 
 #endif // GAME_H

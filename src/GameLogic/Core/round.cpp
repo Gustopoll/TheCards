@@ -111,6 +111,9 @@ std::string_view Round::GetCurrentPlayerName() const
 
 bool Round::HandleInput(const PlayerInput& input)
 {
+    if (_isFinished)
+        return false;
+
     return _currentTurn ? _currentTurn->HandleInput(input) : false;
 }
 
@@ -165,6 +168,21 @@ void Round::ActionPlayed(const Turn::Action& action)
     {
         currentPlayer.SetFinished(true);
         qDebug() << std::format("Player '{}' has won round", _currentPlayerIndex + 1);
+
+        std::string displayName;
+        for (const auto& player : _players)
+        {
+            if (!player.IsFinished())
+            {
+                displayName = player.GetDisplayName();
+                break;
+            }
+        }
+
+        if (!displayName.empty())
+        {
+            _roundEndedEvent.Fire(displayName);
+        }
     }
 }
 

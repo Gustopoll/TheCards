@@ -5,6 +5,7 @@
 #include "turn.h"
 #include "src/GameLogic/Models/player.h"
 #include "src/GameLogic/Models/deck.h"
+#include "src/Utils/eventhandler.h"
 
 #include <optional>
 #include <vector>
@@ -14,6 +15,8 @@ struct PlayerProfile;
 class Round
 {
 public:
+    using RoundEndedEvent = EventHandler<std::string>;
+
     Round(std::span<std::pair<std::string, int>> profiles);
     ~Round() = default;
 
@@ -24,6 +27,11 @@ public:
     std::string_view GetCurrentPlayerName() const;
 
     bool HandleInput(const PlayerInput& input);
+
+    RoundEndedEvent::Subscriber& GetRoundEndedEvent()
+    {
+        return _roundEndedEvent.GetSubscriber();
+    }
 
 private:
 
@@ -39,6 +47,9 @@ private:
 
     std::optional<Turn> _currentTurn;
     int _turnCount = 0;
+    bool _isFinished = false;
+
+    RoundEndedEvent _roundEndedEvent;
 };
 
 #endif // ROUND_H

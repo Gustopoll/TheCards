@@ -1,0 +1,54 @@
+QWidget#RoundEndScreen {
+    background-color: rgba(20, 20, 20, 80);
+}
+
+QFrame#panel {
+    background-color: #2B2B2B;
+    border: 2px solid #555555;
+    border-radius: 10px;
+}
+
+QLabel#labelTitle {
+    color: #FFFFFF;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+QLabel#labelMessage {
+    color: #E0C068;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+QPushButton {
+    background-color: #3C3F41;
+    color: #FFFFFF;
+    border: 1px solid #666666;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #4E5254;
+    border-color: #888888;
+}
+
+QPushButton:pressed {
+    background-color: #2D2F30;
+}
+
+QPushButton#buttonExit {
+    background-color: #7A2E2E;
+    border-color: #A04040;
+}
+
+QPushButton#buttonExit:hover {
+    background-color: #963838;
+}
+
+QPushButton#buttonExit:pressed {
+    background-color: #602222;
+}
