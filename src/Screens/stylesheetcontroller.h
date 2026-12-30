@@ -8,6 +8,7 @@ constexpr char kStyleNotificationBannerPath[] = "Data/Styles/NotificationBanner.
 constexpr char kStylePauseScreenPath[] = "Data/Styles/PauseScreen.qss";
 constexpr char kStyleRoundEndScreenPath[] = "Data/Styles/RoundEndScreen.qss";
 constexpr char kStyleMainMenuScreenPath[] = "Data/Styles/MainMenuScreen.qss";
+constexpr char kStyleLoadingScreenPath[] = "Data/Styles/LoadingScreen.qss";
 
 class StyleSheetController
 {

@@ -2,6 +2,7 @@
 #include "ui_loadingscreen.h"
 
 #include "src/Screens/MainScreen/mainscreen.h"
+#include "src/Screens/stylesheetcontroller.h"
 
 #include <QtConcurrent>
 
@@ -12,6 +13,13 @@ LoadingScreen::LoadingScreen(DataPreloader& dataPreloader, MainScreen *parent)
 {
     ui->setupUi(this);
     setWindowFlag(Qt::FramelessWindowHint, true);
+
+    StyleSheetController styleSheetController;
+    const auto style = styleSheetController.GetStyleSheet(kStyleLoadingScreenPath);
+    if (!style.isEmpty())
+    {
+        setStyleSheet(style);
+    }
 
     watcher = new QFutureWatcher<void>(this);
     _countPreloadedData = 0;

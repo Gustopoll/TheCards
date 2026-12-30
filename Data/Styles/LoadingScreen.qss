@@ -1,0 +1,59 @@
+QWidget#centralwidget {
+    border-image: url(Data/Logo/logo.png) 0 0 0 0 stretch stretch;
+}
+
+QLabel#imageLoading {
+    background: transparent;
+    border: none;
+}
+
+QLabel#label,
+QLabel#textLoading {
+    color: #FFFFFF;
+    background-color: rgba(20, 11, 7, 175);
+    border: 1px solid rgba(140, 94, 55, 160);
+    border-radius: 6px;
+    padding: 4px 10px;
+}
+
+QPushButton#closeButton {
+    background-color: rgba(130, 32, 28, 220);
+    color: #FFFFFF;
+    border: 2px solid #D97A6C;
+    border-radius: 14px;
+    min-width: 28px;
+    max-width: 28px;
+    min-height: 28px;
+    max-height: 28px;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 0px;
+}
+
+QPushButton#closeButton:hover {
+    background-color: #B82924;
+    border-color: #FFACA0;
+}
+
+QPushButton#closeButton:pressed {
+    background-color: #7D1B17;
+    border-color: #C45B4D;
+}
+
+QProgressBar#progressBar {
+    background-color: rgba(20, 11, 7, 200);
+    color: #FFFFFF;
+    border: 2px solid #8C5E37;
+    border-radius: 8px;
+    text-align: center;
+    min-height: 22px;
+}
+
+QProgressBar#progressBar::chunk {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 1, y2: 0,
+        stop: 0 #1E5436,
+        stop: 1 #2D7A4F
+    );
+    border-radius: 6px;
+}
