@@ -18,13 +18,14 @@ MainScreen::MainScreen(QWidget *parent)
 {
     ui->setupUi(this);
 
+    _dataPreloader.PreloadImages(Assets::Logo::kGroup, Assets::Logo::kPaths);
     _dataPreloader.PreloadImages(Assets::Cards::kGroup, Assets::Cards::kPaths);
     _dataPreloader.PreloadImages(Assets::Buttons::kGroup, Assets::Buttons::kPaths);
     _dataPreloader.PreloadImages(Assets::Backgrounds::kGroup, Assets::Backgrounds::kPaths);
 
     _notificationManager.Initialize(this);
     _screenManager.Initialize(this, ui->stackedWidget);
-    _screenManager.CreateScreen(ScreenState::MainMenu, new MainMenuScreen(_screenManager, this));
+    _screenManager.CreateScreen(ScreenState::MainMenu, new MainMenuScreen(_screenManager, _dataPreloader, this));
     _screenManager.CreateScreen(ScreenState::Game, new GameScreen(_screenManager, _dataPreloader, this));
     _screenManager.CreateScreen(ScreenState::Settings, new SettingsScreen(_screenManager, _settingsManager, this));
 

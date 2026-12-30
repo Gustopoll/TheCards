@@ -3,6 +3,8 @@
 
 #include "src/Screens/screenmanager.h"
 
+#include "src/Utils/datapreloader.h"
+
 #include <QWidget>
 
 namespace Ui {
@@ -16,6 +18,7 @@ class MainMenuScreen : public ScreenWidget
 public:
     explicit MainMenuScreen(
         ScreenManager& screenManager,
+        DataPreloader& dataPreloader,
         QWidget* parent = nullptr);
     ~MainMenuScreen() override;
 
@@ -30,6 +33,7 @@ private slots:
 private:
     Ui::MainMenuScreen* ui;
     ScreenManager& _screenManager;
+    DataPreloader& _dataPreloader;
 };
 
 #endif // MAINMENUSCREEN_H

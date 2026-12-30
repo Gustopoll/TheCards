@@ -6,6 +6,18 @@
 namespace Assets
 {
 
+namespace Logo
+{
+    constexpr auto kGroup = "Logos";
+
+    constexpr std::array kPaths =
+    {
+            "Data/Logo/logo.png",
+    };
+
+    constexpr std::size_t kLogo = 0;
+}
+
 namespace Buttons
 {
     constexpr auto kGroup = "Buttons";

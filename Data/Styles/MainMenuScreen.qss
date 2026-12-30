@@ -150,17 +150,7 @@ QScrollBar::sub-line:vertical {
 }
 
 QLabel#labelLogo {
-    background: qradialgradient(
-        cx: 0.5, cy: 0.5, radius: 0.75,
-        fx: 0.5, fy: 0.5,
-        stop: 0 #215237,
-        stop: 1 #112C1D
-    );
-    color: #E2BE74;
+    background: transparent;
     border: 2px solid #7C5230;
     border-radius: 10px;
-    font-family: "Georgia", "Palatino Linotype", serif;
-    font-size: 24px;
-    font-weight: bold;
-    letter-spacing: 2px;
 }
