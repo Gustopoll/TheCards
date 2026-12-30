@@ -28,6 +28,7 @@ public:
 private slots:
     void on_buttonCreateGame_clicked();
     void on_buttonSettings_clicked();
+    void on_buttonExit_clicked();
     void on_tableServers_cellClicked(int row, int column);
 
 private:

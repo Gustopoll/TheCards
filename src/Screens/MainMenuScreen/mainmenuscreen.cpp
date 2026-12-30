@@ -65,6 +65,11 @@ void MainMenuScreen::on_buttonSettings_clicked()
 {
 }
 
+void MainMenuScreen::on_buttonExit_clicked()
+{
+    qApp->quit();
+}
+
 void MainMenuScreen::on_tableServers_cellClicked(int row, int column)
 {
     Q_UNUSED(row);
