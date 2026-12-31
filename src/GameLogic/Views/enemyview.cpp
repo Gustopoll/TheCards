@@ -70,9 +70,11 @@ void EnemyView::ShowEnemy(
     if (!backgrounds.empty())
     {
         float posX = slot.reverseDirection
-            ? slot.x - slotWidth
+            ? slot.x - slotWidth - 0.3
             : slot.x - 0.6;
-        float posY = slot.y - 0.25;
+        float posY = slot.reverseDirection
+            ? slot.y - 0.75
+            : slot.y - 0.75;
 
         if (auto bg = _drawingWidget->CreateImageEntity(backgrounds[Assets::Backgrounds::kEnemyBackground], posX, posY, 5, 2))
         {
@@ -120,6 +122,6 @@ void EnemyView::ShowEnemy(
         ? slot.x - slotWidth + 0.3
         : slot.x;
 
-    if (auto nameText = _drawingWidget->CreateTextEntity(enemy.name, textPosX, slot.y - 0.3, 0.25, enemy.finished ? Qt::gray : Qt::blue))
+    if (auto nameText = _drawingWidget->CreateTextEntity(enemy.name, textPosX, slot.y - 0.35, 0.25, enemy.finished ? Qt::gray : Qt::blue))
         _entities.push_back(std::move(nameText));
 }

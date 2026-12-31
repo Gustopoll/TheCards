@@ -32,16 +32,11 @@ Game::~Game()
 
 void Game::StartNewRound()
 {
-    /*
     auto a = std::vector<std::pair<std::string, int>>({
-        std::make_pair("Player1", 5),
-        std::make_pair("Player2", 5),
-        std::make_pair("Player3", 5),
-        std::make_pair("Player4", 5)});*/
-
-    auto a = std::vector<std::pair<std::string, int>>({
-       std::make_pair("Me", 2),
-       std::make_pair("You", 2)});
+        std::make_pair("Player1", 2),
+        std::make_pair("Player2", 2),
+        std::make_pair("Player3", 20),
+        std::make_pair("Player4", 2)});
 
     _currentRound.emplace(a);
     _currentRound->GetRoundEndedEvent().Subscribe(
@@ -68,7 +63,7 @@ void Game::RefreshViews()
             QString::fromStdString(displayName),
             static_cast<uint32_t>(players[i].GetCards().size()),
             displayName == _currentRound->GetCurrentPlayerName(),
-            !players[i].IsFinished()
+            players[i].IsFinished()
         });
     }
     _enemyView->Show(enemies);
