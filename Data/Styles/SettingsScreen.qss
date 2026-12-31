@@ -1,0 +1,145 @@
+QWidget#SettingsScreen {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 #2B1910,
+        stop: 0.5 #1F120B,
+        stop: 1 #140B07
+    );
+    font-family: "Georgia", "Palatino Linotype", "Book Antiqua", serif;
+}
+
+QLabel#screenName {
+    color: #E8C476;
+    font-family: "Georgia", "Palatino Linotype", serif;
+    font-size: 32px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+QTabWidget#tabWidget::pane {
+    background-color: #24150D;
+    border: 2px solid #6E4728;
+    border-radius: 8px;
+    top: -2px;
+}
+
+QWidget#settingsTab {
+    background: transparent;
+}
+
+QTabBar::tab {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 #3D2516,
+        stop: 1 #2B1A0F
+    );
+    color: #D8B26E;
+    border: 2px solid #6E4728;
+    border-bottom: none;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    padding: 8px 20px;
+    margin-right: 4px;
+    font-family: "Georgia", "Palatino Linotype", serif;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QTabBar::tab:hover:!selected {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 #5C3A21,
+        stop: 1 #3B2313
+    );
+    color: #FFF3DA;
+    border-color: #8C5E37;
+}
+
+QTabBar::tab:selected {
+    background-color: #24150D;
+    color: #FFE4A8;
+    border-color: #C99A5B;
+}
+
+QWidget#settingsTab QLabel {
+    color: #EFE0C4;
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+QWidget#settingsTab QLineEdit {
+    background-color: #1A0F09;
+    color: #FFF3DA;
+    border: 2px solid #6E4728;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    font-size: 14px;
+    selection-background-color: #59361F;
+}
+
+QWidget#settingsTab QLineEdit:focus {
+    border-color: #C99A5B;
+}
+
+QWidget#settingsTab QCheckBox {
+    color: #EFE0C4;
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    spacing: 8px;
+}
+
+QWidget#settingsTab QCheckBox::indicator {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #8C5E37;
+    border-radius: 4px;
+    background-color: #1A0F09;
+}
+
+QWidget#settingsTab QCheckBox::indicator:hover {
+    border-color: #C99A5B;
+}
+
+QWidget#settingsTab QCheckBox::indicator:checked {
+    background-color: #246340;
+    border-color: #C89B4B;
+}
+
+QPushButton {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 #5C3A21,
+        stop: 1 #3B2313
+    );
+    color: #F5E6C8;
+    border: 2px solid #8C5E37;
+    border-radius: 6px;
+    padding: 10px 24px;
+    font-family: "Georgia", "Palatino Linotype", serif;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QPushButton:hover {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 #73492B,
+        stop: 1 #4E2F1A
+    );
+    border-color: #C99A5B;
+    color: #FFF3DA;
+}
+
+QPushButton:pressed {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 #362011,
+        stop: 1 #4A2C18
+    );
+    border-color: #A67B44;
+}

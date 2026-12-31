@@ -1,5 +1,6 @@
 #include "settingsscreen.h"
 #include "ui_settingsscreen.h"
+#include "src/Screens/stylesheetcontroller.h"
 
 #include <QCheckBox>
 #include <QDebug>
@@ -57,6 +58,14 @@ SettingsScreen::SettingsScreen(
     , _parent(parent)
 {
     ui->setupUi(this);
+    setAttribute(Qt::WA_StyledBackground, true);
+
+    StyleSheetController styleSheetController;
+    const auto style = styleSheetController.GetStyleSheet(kStyleSettingsScreenPath);
+    if (!style.isEmpty())
+    {
+        setStyleSheet(style);
+    }
 }
 
 SettingsScreen::~SettingsScreen()
@@ -100,7 +109,10 @@ void SettingsScreen::BuildUi()
 void SettingsScreen::AddGroupTab(const Settings::GroupInfo& group)
 {
     auto* tab = new QWidget(ui->tabWidget);
+    tab->setObjectName(QStringLiteral("settingsTab"));
     auto* grid = new QGridLayout(tab);
+    grid->setContentsMargins(18, 18, 18, 18);
+    grid->setSpacing(12);
     grid->setColumnStretch(1, 1);
 
     int row = 0;
